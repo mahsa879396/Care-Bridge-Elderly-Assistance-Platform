@@ -43,6 +43,14 @@ async function request(method, path, body) {
     // The server sent no JSON. We keep data as an empty object.
   }
 
+   // Token missing or expired: clear the session and go to the login page.
+  // Not for the login request itself, where 401 means a wrong password.
+  if (response.status === 401 && path !== "/api/auth/login") {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href = "/login";
+  }
+
   if (!response.ok) {
     throw new Error(data.message || "Something went wrong. Please try again.");
   }
