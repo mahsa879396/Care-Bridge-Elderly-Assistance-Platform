@@ -236,19 +236,23 @@ export const acceptRequest = async (req, res, next) => {
       return res.status(404).json({ message: 'Request not found' });
     }
 
-    // 3. Only a request that is still waiting can be accepted.
-    if (request.status !== 'Pending') {
+    // 3. Accept it in ONE database step: "change it only if it is still Pending".
+    //    If two volunteers click at the same moment, MongoDB runs the two updates
+    //    one after the other, so only the first one finds it Pending and wins.
+    const accepted = await Request.findOneAndUpdate(
+      { _id: req.params.id, status: 'Pending' },
+      { status: 'Accepted', volunteer: req.user.id },
+      { new: true }
+    );
+
+    // 4. Nothing was changed: someone else accepted it first.
+    if (!accepted) {
       return res.status(409).json({ message: 'Request already accepted' });
     }
 
-    // 4. Accept it for the logged-in volunteer.
-    request.status = 'Accepted';
-    request.volunteer = req.user.id;
-    await request.save();
-
     // 5. Return it with the senior's contact details.
-    await request.populate('senior', 'firstName lastName phone');
-    return res.json(request);
+    await accepted.populate('senior', 'firstName lastName phone');
+    return res.json(accepted);
   } catch (error) {
     return next(error);
   }
