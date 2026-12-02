@@ -79,6 +79,7 @@ const sv = {
   "login.forgot": "Glömt lösenordet?",
   "login.newHere": "Ny på CareBridge?",
   "login.createLink": "Skapa ett konto",
+  "login.guide": "Skriv din e-postadress och ditt lösenord och tryck sedan på \"Logga in\".",
 
   // ===== Create account page =====
   "register.roleSenior": "En äldre person",
@@ -106,6 +107,7 @@ const sv = {
   "register.submit": "Skapa konto",
   "register.haveAccount": "Har du redan ett konto?",
   "register.loginLink": "Logga in",
+  "register.guide": "Välj vem du är, fyll i dina uppgifter och de språk du talar och tryck sedan på \"Skapa konto\".",
 
   // ===== Senior home page =====
   "senior.askHelp": "Be om hjälp",
@@ -141,6 +143,7 @@ const sv = {
   "newRequest.errCity": "Skriv staden.",
   "newRequest.submit": "Skicka förfrågan",
   "newRequest.hint": "Volontärer i närheten som talar ditt språk får ett meddelande.",
+  "newRequest.guide": "Välj typ av hjälp, berätta vad du behöver och välj dag och tid. Tryck på \"Skicka förfrågan\" när du är klar.",
 
   // ===== Family home page =====
   "family.peopleYouHelp": "Personer du hjälper",
@@ -168,6 +171,7 @@ const sv = {
   "addSenior.consent":
     "Jag har personens tillstånd att spara uppgifterna och be om hjälp för hens räkning.",
   "addSenior.save": "Spara",
+  "addSenior.guide": "Skriv personens namn och telefonnummer, välj stad och språk, bekräfta att du har personens tillstånd och tryck sedan på \"Spara\".",
 
   // ===== Volunteer feed page =====
   "volunteer.title": "Förfrågningar nära dig",
