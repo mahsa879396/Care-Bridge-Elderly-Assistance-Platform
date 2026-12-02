@@ -62,6 +62,15 @@ function getSavedUser() {
   }
 }
 
+// Today's date as "2026-12-02" (the same format a date input gives us),
+// using the user's own clock and time zone.
+function todayString() {
+  const now = new Date();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${now.getFullYear()}-${month}-${day}`;
+}
+
 // Checks the form. Returns an object of error KEYS (see src/i18n/en.js),
 // so the page can show each error in the chosen language. Empty object = all good.
 function validate(form) {
@@ -70,8 +79,14 @@ function validate(form) {
   if (form.description.length > MAX_DESCRIPTION) errors.description = "newRequest.errTooLong";
   if (!form.day) errors.day = "newRequest.errDay";
   if (!form.time) errors.time = "newRequest.errTime";
-  if (form.day && form.time && new Date(`${form.day}T${form.time}`) <= new Date())
-    errors.day = "newRequest.errPast";
+  // A day before today: the problem is the DAY, so the error goes under "Day".
+  // Today, but a time that has already passed: the problem is the TIME,
+  // so the error goes under "Time".
+  if (form.day && form.day < todayString()) {
+    errors.day = "newRequest.errPastDay";
+  } else if (form.day && form.time && new Date(`${form.day}T${form.time}`) <= new Date()) {
+    errors.time = "newRequest.errPastTime";
+  }
   if (!form.city.trim()) errors.city = "newRequest.errCity";
   return errors;
 }
