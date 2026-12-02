@@ -74,7 +74,6 @@ const en = {
   "landing.step3Title": "Call and meet",
   "landing.step3Desc":
     "Contact details appear for both sides, so you agree on the details by phone.",
-  "landing.footer": "CareBridge · A full-stack student project, 2026",
 
   // ===== Log in page =====
   "login.title": "Log in",
