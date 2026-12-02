@@ -4,20 +4,18 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { getOpenRequests, acceptRequest } from "../services/api";
+import { useLanguage } from "../i18n/LanguageContext";
 import "./VolunteerFeed.css";
 
-const CATEGORY_LABELS = {
-  grocery: "Grocery shopping",
-  mobility: "Getting around",
-  companionship: "Company",
-  other: "Other help",
-};
+// The kinds of help the server knows. The text shown is t("category.grocery") etc.
+const CATEGORIES = ["grocery", "mobility", "companionship", "other"];
+// "" means "no filter". City and language values are sent to the server as they are.
 const CITIES = ["", "Lahti", "Helsinki", "Espoo", "Tampere"];
 const LANGUAGES = ["", "Finnish", "Swedish", "English"];
 
-// "2026-11-20T10:00:00Z" -> "Thu 20 Nov, 10:00"
-function formatDate(isoDate) {
-  return new Date(isoDate).toLocaleString("en-GB", {
+// "2026-11-20T10:00:00Z" -> "Thu 20 Nov, 10:00", written in the chosen language.
+function formatDate(isoDate, locale) {
+  return new Date(isoDate).toLocaleString(locale, {
     weekday: "short",
     day: "numeric",
     month: "short",
@@ -35,6 +33,7 @@ function getSavedUser() {
 }
 
 export default function VolunteerFeed() {
+  const { t, locale } = useLanguage(); // texts and date format of the chosen language
   const token = localStorage.getItem("token");
   const user = getSavedUser();
 
@@ -78,7 +77,10 @@ export default function VolunteerFeed() {
       // Remove the accepted request from the list: it is no longer open.
       setRequests(requests.filter((r) => r._id !== request._id));
       setSuccessMessage(
-        `Thank you! You accepted "${CATEGORY_LABELS[request.category] || request.category}" for ${request.senior?.firstName || "a senior"}. Their phone number is now in My tasks.`
+        t("volunteer.success", {
+          category: t(`category.${request.category}`),
+          name: request.senior?.firstName || t("volunteer.aSenior"),
+        })
       );
     } catch (err) {
       setError(err.message); // e.g. "Request already accepted"
@@ -90,62 +92,63 @@ export default function VolunteerFeed() {
   return (
     <div className="vf-page">
       <div className="vf-heading">
-        <h1 className="vf-title">Requests near you</h1>
-        <Link to="/volunteer/tasks" className="vf-tasks-link">My tasks →</Link>
+        <h1 className="vf-title">{t("volunteer.title")}</h1>
+        <Link to="/volunteer/tasks" className="vf-tasks-link">{t("volunteer.myTasksLink")}</Link>
       </div>
 
       <div className="vf-layout">
         {/* Filters on the left (on top on phones) */}
-        <form className="vf-filters" aria-label="Filters" onSubmit={(e) => e.preventDefault()}>
-          <h2 className="vf-filters-title">Filter</h2>
+        <form className="vf-filters" aria-label={t("volunteer.filters")} onSubmit={(e) => e.preventDefault()}>
+          <h2 className="vf-filters-title">{t("volunteer.filter")}</h2>
 
           <div className="vf-field">
-            <label htmlFor="city">City</label>
+            <label htmlFor="city">{t("common.city")}</label>
             <select id="city" name="city" value={filters.city} onChange={handleFilterChange} className="vf-input">
               {CITIES.map((c) => (
-                <option key={c} value={c}>{c || "All cities"}</option>
+                <option key={c} value={c}>{c || t("volunteer.allCities")}</option>
               ))}
             </select>
           </div>
 
           <div className="vf-field">
-            <label htmlFor="language">Language</label>
+            <label htmlFor="language">{t("common.language")}</label>
             <select id="language" name="language" value={filters.language} onChange={handleFilterChange} className="vf-input">
               {LANGUAGES.map((l) => (
-                <option key={l} value={l}>{l || "All languages"}</option>
+                <option key={l} value={l}>{l ? t(`langName.${l}`) : t("volunteer.allLanguages")}</option>
               ))}
             </select>
           </div>
 
           <div className="vf-field">
-            <label htmlFor="category">Type of help</label>
+            <label htmlFor="category">{t("common.typeOfHelp")}</label>
             <select id="category" name="category" value={filters.category} onChange={handleFilterChange} className="vf-input">
-              <option value="">All types</option>
-              {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
-                <option key={value} value={value}>{label}</option>
+              <option value="">{t("volunteer.allTypes")}</option>
+              {CATEGORIES.map((value) => (
+                <option key={value} value={value}>{t(`category.${value}`)}</option>
               ))}
             </select>
           </div>
         </form>
 
         {/* The list of open requests */}
-        <section className="vf-list" aria-label="Open requests" aria-live="polite">
+        <section className="vf-list" aria-label={t("volunteer.openRequests")} aria-live="polite">
           {successMessage && <p className="vf-success" role="status">{successMessage}</p>}
           {error && <p className="vf-error" role="alert">{error}</p>}
-          {loading && <p className="vf-info">Loading…</p>}
+          {loading && <p className="vf-info">{t("common.loading")}</p>}
           {!loading && !error && requests.length === 0 && (
-            <p className="vf-info">No open requests match these filters right now. Try other filters or check again later.</p>
+            <p className="vf-info">{t("volunteer.empty")}</p>
           )}
 
           <div className="vf-grid">
             {requests.map((request) => (
               <article key={request._id} className="vf-card">
-                <h3 className="vf-card-title">{CATEGORY_LABELS[request.category] || request.category}</h3>
+                <h3 className="vf-card-title">{t(`category.${request.category}`)}</h3>
                 <p className="vf-card-meta">
-                  {request.senior?.firstName || "Senior"} · {request.city} · {request.language}
+                  {request.senior?.firstName || t("volunteer.senior")} · {request.city} ·{" "}
+                  {t(`langName.${request.language}`)}
                 </p>
                 <p className="vf-card-text">
-                  <b>{formatDate(request.date)}</b>
+                  <b>{formatDate(request.date, locale)}</b>
                   <br />
                   {request.description}
                 </p>
@@ -155,13 +158,13 @@ export default function VolunteerFeed() {
                   onClick={() => handleAccept(request)}
                   disabled={acceptingId === request._id}
                 >
-                  {acceptingId === request._id ? "Please wait…" : "Accept"}
+                  {acceptingId === request._id ? t("common.pleaseWait") : t("volunteer.accept")}
                 </button>
               </article>
             ))}
           </div>
 
-          <p className="vf-info">Contact details appear after you accept.</p>
+          <p className="vf-info">{t("volunteer.contactAfter")}</p>
         </section>
       </div>
     </div>

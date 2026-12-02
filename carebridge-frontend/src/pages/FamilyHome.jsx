@@ -12,22 +12,20 @@ import {
   completeRequest,
   rateRequest,
 } from "../services/api";
+import { useLanguage } from "../i18n/LanguageContext";
 import "./Family.css";
 
-const CATEGORY_LABELS = {
-  grocery: "Grocery shopping",
-  mobility: "Getting around",
-  companionship: "Company",
-  other: "Other help",
-};
+// Category and status texts come from the language files:
+// t("category.grocery"), t("status.Pending") ... Here we only keep the badge colors.
 const STATUS_BADGES = {
-  Pending: { text: "Waiting", className: "fm-badge fm-badge--waiting" },
-  Accepted: { text: "Accepted", className: "fm-badge fm-badge--accepted" },
-  Completed: { text: "Done", className: "fm-badge fm-badge--done" },
+  Pending: "fm-badge fm-badge--waiting",
+  Accepted: "fm-badge fm-badge--accepted",
+  Completed: "fm-badge fm-badge--done",
 };
 
-function formatDate(isoDate) {
-  return new Date(isoDate).toLocaleString("en-GB", {
+// "locale" comes from the language menu, so the date follows the chosen language.
+function formatDate(isoDate, locale) {
+  return new Date(isoDate).toLocaleString(locale, {
     weekday: "short",
     day: "numeric",
     month: "short",
@@ -51,9 +49,10 @@ function initials(person) {
 
 // The star rating form shown under a finished request that has no rating yet.
 function RatingForm({ request, busy, onRate }) {
+  const { t } = useLanguage();
   const [stars, setStars] = useState(0);
   const [review, setReview] = useState("");
-  const volunteerName = request.volunteer?.firstName || "the volunteer";
+  const volunteerName = request.volunteer?.firstName || t("common.theVolunteer");
 
   function handleSubmit(event) {
     event.preventDefault();
@@ -64,7 +63,7 @@ function RatingForm({ request, busy, onRate }) {
   return (
     <form className="fm-rate" onSubmit={handleSubmit}>
       <fieldset className="fm-stars">
-        <legend className="fm-rate-title">How was the help from {volunteerName}?</legend>
+        <legend className="fm-rate-title">{t("common.howWasHelp", { name: volunteerName })}</legend>
         {[1, 2, 3, 4, 5].map((n) => (
           <label key={n} className={n <= stars ? "fm-star fm-star--on" : "fm-star"}>
             <input
@@ -81,13 +80,15 @@ function RatingForm({ request, busy, onRate }) {
                 fill="currentColor"
               />
             </svg>
-            <span className="fm-visually-hidden">{n} {n === 1 ? "star" : "stars"}</span>
+            <span className="fm-visually-hidden">
+              {n === 1 ? t("common.oneStar") : t("common.manyStars", { count: n })}
+            </span>
           </label>
         ))}
       </fieldset>
 
       <label htmlFor={`review-${request._id}`} className="fm-info">
-        A few words (optional)
+        {t("common.fewWords")}
       </label>
       <textarea
         id={`review-${request._id}`}
@@ -99,13 +100,14 @@ function RatingForm({ request, busy, onRate }) {
       />
 
       <button type="submit" className="fm-action" disabled={busy || stars === 0}>
-        {busy ? "Please wait…" : "Send rating"}
+        {busy ? t("common.pleaseWait") : t("common.sendRating")}
       </button>
     </form>
   );
 }
 
 export default function FamilyHome() {
+  const { t, locale } = useLanguage(); // texts and date format of the chosen language
   const token = localStorage.getItem("token");
   const user = getSavedUser();
 
@@ -135,7 +137,7 @@ export default function FamilyHome() {
   }
 
   async function handleCancel(request) {
-    if (!window.confirm("Cancel this request?")) return;
+    if (!window.confirm(t("family.confirmCancel"))) return;
     setBusyId(request._id);
     setError("");
     try {
@@ -149,7 +151,7 @@ export default function FamilyHome() {
   }
 
   async function handleComplete(request) {
-    if (!window.confirm("Has the help been given?")) return;
+    if (!window.confirm(t("family.confirmDone"))) return;
     setBusyId(request._id);
     setError("");
     try {
@@ -177,18 +179,18 @@ export default function FamilyHome() {
 
   return (
     <div className="fm-page">
-      <h1 className="fm-title">Hello, {user.firstName || "there"}</h1>
+      <h1 className="fm-title">{t("common.hello", { name: user.firstName || t("common.there") })}</h1>
 
       {error && <p className="fm-error" role="alert">{error}</p>}
-      {loading && <p className="fm-info">Loading…</p>}
+      {loading && <p className="fm-info">{t("common.loading")}</p>}
 
       <div className="fm-layout">
         {/* Left: the people this family member helps */}
         <aside className="fm-side" aria-labelledby="people-title">
-          <h2 id="people-title" className="fm-section-title">People you help</h2>
+          <h2 id="people-title" className="fm-section-title">{t("family.peopleYouHelp")}</h2>
 
           {!loading && seniors.length === 0 && (
-            <p className="fm-info">Add a parent or relative to start asking for help for them.</p>
+            <p className="fm-info">{t("family.noPeople")}</p>
           )}
 
           {seniors.map((senior) => (
@@ -197,7 +199,9 @@ export default function FamilyHome() {
                 <span className="fm-avatar" aria-hidden="true">{initials(senior)}</span>
                 <span className="fm-person-text">
                   <b className="fm-person-name">{senior.firstName} {senior.lastName}</b>
-                  <span className="fm-info">{senior.city} · {(senior.languages || []).join(", ")}</span>
+                  <span className="fm-info">
+                    {senior.city} · {(senior.languages || []).map((l) => t(`langName.${l}`)).join(", ")}
+                  </span>
                   <span className="fm-info">{senior.phone}</span>
                 </span>
               </div>
@@ -209,33 +213,33 @@ export default function FamilyHome() {
                   strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
                   <path d="M12 5v14M5 12h14" />
                 </svg>
-                New request for {senior.firstName}
+                {t("family.newRequestFor", { name: senior.firstName })}
               </Link>
             </div>
           ))}
 
-          <Link to="/family/add" className="fm-text-link">+ Add a person you help</Link>
+          <Link to="/family/add" className="fm-text-link">{t("family.addPerson")}</Link>
         </aside>
 
         {/* Right: all requests for those people */}
         <section className="fm-main" aria-labelledby="req-title">
-          <h2 id="req-title" className="fm-section-title">Requests</h2>
+          <h2 id="req-title" className="fm-section-title">{t("family.requests")}</h2>
 
           {!loading && requests.length === 0 && (
-            <p className="fm-info">No requests yet.</p>
+            <p className="fm-info">{t("family.noRequests")}</p>
           )}
 
           {requests.map((request) => {
-            const badge = STATUS_BADGES[request.status] || STATUS_BADGES.Pending;
+            const badgeClass = STATUS_BADGES[request.status] || STATUS_BADGES.Pending;
             const busy = busyId === request._id;
             return (
               <article key={request._id} className="fm-card">
                 <div className="fm-card-top">
-                  <h3 className="fm-card-title">{CATEGORY_LABELS[request.category] || request.category}</h3>
-                  <span className={badge.className}>{badge.text}</span>
+                  <h3 className="fm-card-title">{t(`category.${request.category}`)}</h3>
+                  <span className={badgeClass}>{t(`status.${request.status}`)}</span>
                 </div>
                 <p className="fm-info">
-                  For <b>{request.senior?.firstName} {request.senior?.lastName}</b> · {formatDate(request.date)}
+                  {t("family.for")} <b>{request.senior?.firstName} {request.senior?.lastName}</b> · {formatDate(request.date, locale)}
                 </p>
                 {request.description && <p className="fm-card-text">{request.description}</p>}
 
@@ -249,10 +253,10 @@ export default function FamilyHome() {
                 {/* Waiting: can still be cancelled */}
                 {request.status === "Pending" && (
                   <div className="fm-card-bottom">
-                    <span className="fm-info">No volunteer yet. We have told people nearby.</span>
+                    <span className="fm-info">{t("common.noVolunteerYet")}</span>
                     <button type="button" className="fm-outline" disabled={busy}
                       onClick={() => handleCancel(request)}>
-                      {busy ? "Please wait…" : "Cancel"}
+                      {busy ? t("common.pleaseWait") : t("common.cancel")}
                     </button>
                   </div>
                 )}
@@ -260,10 +264,10 @@ export default function FamilyHome() {
                 {/* Accepted: the family member can say the help is done */}
                 {request.status === "Accepted" && (
                   <div className="fm-card-bottom">
-                    <span className="fm-info">Call the volunteer to agree on the details.</span>
+                    <span className="fm-info">{t("family.callVolunteer")}</span>
                     <button type="button" className="fm-action" disabled={busy}
                       onClick={() => handleComplete(request)}>
-                      {busy ? "Please wait…" : "The help is done"}
+                      {busy ? t("common.pleaseWait") : t("common.helpDone")}
                     </button>
                   </div>
                 )}
@@ -276,7 +280,10 @@ export default function FamilyHome() {
                 {/* Done and rated: show the rating */}
                 {request.status === "Completed" && request.rating && (
                   <p className="fm-info">
-                    You rated {request.volunteer?.firstName || "the volunteer"} {request.rating} / 5
+                    {t("common.youRated", {
+                      name: request.volunteer?.firstName || t("common.theVolunteer"),
+                      rating: request.rating,
+                    })}
                     {request.review ? ` · "${request.review}"` : ""}
                   </p>
                 )}

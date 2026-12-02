@@ -4,14 +4,16 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { createRequest } from "../services/api";
+import { useLanguage } from "../i18n/LanguageContext";
 import "./NewRequest.css";
 
 // The four kinds of help. "value" is what we send to the server (API contract).
+// "labelKey" is the key of the text shown (see src/i18n/en.js).
 // Each has a small inline SVG icon (no emoji: they look different on every device).
 const CATEGORIES = [
   {
     value: "grocery",
-    label: "Groceries",
+    labelKey: "newRequest.catGrocery",
     icon: (
       <>
         <circle cx="9" cy="20" r="1" />
@@ -22,7 +24,7 @@ const CATEGORIES = [
   },
   {
     value: "mobility",
-    label: "Getting around",
+    labelKey: "newRequest.catMobility",
     icon: (
       <>
         <path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z" />
@@ -32,12 +34,12 @@ const CATEGORIES = [
   },
   {
     value: "companionship",
-    label: "Company",
+    labelKey: "newRequest.catCompany",
     icon: <path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z" />,
   },
   {
     value: "other",
-    label: "Something else",
+    labelKey: "newRequest.catOther",
     icon: (
       <>
         <circle cx="5" cy="12" r="1.5" />
@@ -47,6 +49,7 @@ const CATEGORIES = [
     ),
   },
 ];
+// Sent to the server in English; only the label on screen is translated.
 const LANGUAGES = ["Finnish", "Swedish", "English"];
 const MAX_DESCRIPTION = 500;
 
@@ -59,22 +62,23 @@ function getSavedUser() {
   }
 }
 
-// Checks the form. Returns an object of error texts; empty object = all good.
+// Checks the form. Returns an object of error KEYS (see src/i18n/en.js),
+// so the page can show each error in the chosen language. Empty object = all good.
 function validate(form) {
   const errors = {};
-  if (!form.description.trim()) errors.description = "Please tell us what you need.";
-  if (form.description.length > MAX_DESCRIPTION)
-    errors.description = `Please use at most ${MAX_DESCRIPTION} characters.`;
-  if (!form.day) errors.day = "Please choose a day.";
-  if (!form.time) errors.time = "Please choose a time.";
+  if (!form.description.trim()) errors.description = "newRequest.errDescription";
+  if (form.description.length > MAX_DESCRIPTION) errors.description = "newRequest.errTooLong";
+  if (!form.day) errors.day = "newRequest.errDay";
+  if (!form.time) errors.time = "newRequest.errTime";
   if (form.day && form.time && new Date(`${form.day}T${form.time}`) <= new Date())
-    errors.day = "Please choose a day and time in the future.";
-  if (!form.city.trim()) errors.city = "Please enter the city.";
+    errors.day = "newRequest.errPast";
+  if (!form.city.trim()) errors.city = "newRequest.errCity";
   return errors;
 }
 
 export default function NewRequest() {
   const navigate = useNavigate();
+  const { t } = useLanguage(); // texts in the chosen language
   const token = localStorage.getItem("token");
   const user = getSavedUser();
 
@@ -151,7 +155,9 @@ export default function NewRequest() {
   }
   function errorText(name) {
     return errors[name] ? (
-      <span id={`${name}-error`} className="nr-error-text">{errors[name]}</span>
+      <span id={`${name}-error`} className="nr-error-text">
+        {t(errors[name], { max: MAX_DESCRIPTION })}
+      </span>
     ) : null;
   }
 
@@ -162,17 +168,19 @@ export default function NewRequest() {
           strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M15 18l-6-6 6-6" />
         </svg>
-        Back to my requests
+        {t("newRequest.back")}
       </Link>
 
       <form className="nr-card" onSubmit={handleSubmit} noValidate>
         <h1 className="nr-title">
-          {isFamily ? `What does ${seniorName || "your relative"} need help with?` : "What do you need help with?"}
+          {isFamily
+            ? t("newRequest.titleFamily", { name: seniorName || t("newRequest.yourRelative") })
+            : t("newRequest.titleSelf")}
         </h1>
 
         {/* Category: real radio buttons shown as big tiles */}
         <fieldset className="nr-fieldset">
-          <legend className="nr-visually-hidden">Type of help</legend>
+          <legend className="nr-visually-hidden">{t("common.typeOfHelp")}</legend>
           <div className="nr-categories">
             {CATEGORIES.map((cat) => (
               <label
@@ -191,21 +199,21 @@ export default function NewRequest() {
                   strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   {cat.icon}
                 </svg>
-                {cat.label}
+                {t(cat.labelKey)}
               </label>
             ))}
           </div>
         </fieldset>
 
         <div className="nr-field">
-          <label htmlFor="description">Tell us more</label>
+          <label htmlFor="description">{t("newRequest.tellMore")}</label>
           <textarea
             id="description"
             name="description"
             rows="3"
             value={form.description}
             onChange={handleChange}
-            placeholder="For example: bread, milk and coffee from the shop nearby."
+            placeholder={t("newRequest.placeholder")}
             {...errorProps("description")}
           />
           <span className="nr-hint">{form.description.length} / {MAX_DESCRIPTION}</span>
@@ -214,25 +222,25 @@ export default function NewRequest() {
 
         <div className="nr-grid">
           <div className="nr-field">
-            <label htmlFor="day">Day</label>
+            <label htmlFor="day">{t("newRequest.day")}</label>
             <input id="day" name="day" type="date" value={form.day} onChange={handleChange} {...errorProps("day")} />
             {errorText("day")}
           </div>
           <div className="nr-field">
-            <label htmlFor="time">Time</label>
+            <label htmlFor="time">{t("newRequest.time")}</label>
             <input id="time" name="time" type="time" value={form.time} onChange={handleChange} {...errorProps("time")} />
             {errorText("time")}
           </div>
           <div className="nr-field">
-            <label htmlFor="language">Language</label>
+            <label htmlFor="language">{t("common.language")}</label>
             <select id="language" name="language" value={form.language} onChange={handleChange} className="nr-input">
               {LANGUAGES.map((lang) => (
-                <option key={lang} value={lang}>{lang}</option>
+                <option key={lang} value={lang}>{t(`langName.${lang}`)}</option>
               ))}
             </select>
           </div>
           <div className="nr-field">
-            <label htmlFor="city">City</label>
+            <label htmlFor="city">{t("common.city")}</label>
             <input id="city" name="city" value={form.city} onChange={handleChange} {...errorProps("city")} />
             {errorText("city")}
           </div>
@@ -242,9 +250,9 @@ export default function NewRequest() {
 
         <div className="nr-submit-row">
           <button type="submit" className="nr-submit" disabled={loading}>
-            {loading ? "Please wait…" : "Send request"}
+            {loading ? t("common.pleaseWait") : t("newRequest.submit")}
           </button>
-          <span className="nr-hint">Volunteers nearby who speak your language get a notification.</span>
+          <span className="nr-hint">{t("newRequest.hint")}</span>
         </div>
       </form>
     </div>
