@@ -3,23 +3,27 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { addManagedSenior } from "../services/api";
+import { useLanguage } from "../i18n/LanguageContext";
 import "./Family.css";
 
 const CITIES = ["Lahti", "Helsinki", "Espoo", "Tampere"];
+// Sent to the server in English; only the label on screen is translated.
 const LANGUAGES = ["Finnish", "Swedish", "English"];
 
+// Returns error KEYS (see src/i18n/en.js), shown later with t() in the chosen language.
 function validate(form) {
   const errors = {};
-  if (!form.firstName.trim()) errors.firstName = "Please enter their first name.";
-  if (!form.lastName.trim()) errors.lastName = "Please enter their last name.";
-  if (!form.phone.trim()) errors.phone = "Please enter a phone number volunteers can call.";
-  if (form.languages.length === 0) errors.languages = "Choose at least one language.";
-  if (!form.consent) errors.consent = "Please confirm you have their permission.";
+  if (!form.firstName.trim()) errors.firstName = "addSenior.errFirstName";
+  if (!form.lastName.trim()) errors.lastName = "addSenior.errLastName";
+  if (!form.phone.trim()) errors.phone = "addSenior.errPhone";
+  if (form.languages.length === 0) errors.languages = "common.chooseLanguage";
+  if (!form.consent) errors.consent = "addSenior.errConsent";
   return errors;
 }
 
 export default function AddSenior() {
   const navigate = useNavigate();
+  const { t } = useLanguage(); // texts in the chosen language
   const token = localStorage.getItem("token");
 
   const [form, setForm] = useState({
@@ -88,7 +92,7 @@ export default function AddSenior() {
           aria-describedby={errors[name] ? `${name}-error` : undefined}
         />
         {hint && <span className="fm-info">{hint}</span>}
-        {errors[name] && <span id={`${name}-error`} className="fm-error-text">{errors[name]}</span>}
+        {errors[name] && <span id={`${name}-error`} className="fm-error-text">{t(errors[name])}</span>}
       </div>
     );
   }
@@ -100,21 +104,21 @@ export default function AddSenior() {
           strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M15 18l-6-6 6-6" />
         </svg>
-        Back
+        {t("common.back")}
       </Link>
 
       <form className="fm-form" onSubmit={handleSubmit} noValidate>
-        <h1 className="fm-title">Add a person you help</h1>
-        <p className="fm-info">They do not need their own account. You post requests for them and volunteers call them directly.</p>
+        <h1 className="fm-title">{t("addSenior.title")}</h1>
+        <p className="fm-info">{t("addSenior.intro")}</p>
 
         <div className="fm-grid">
-          {field("firstName", "First name")}
-          {field("lastName", "Last name")}
+          {field("firstName", t("common.firstName"))}
+          {field("lastName", t("common.lastName"))}
         </div>
-        {field("phone", "Their phone", "tel", "A landline is fine. Volunteers call this number.")}
+        {field("phone", t("addSenior.theirPhone"), "tel", t("addSenior.phoneHint"))}
 
         <div className="fm-field">
-          <label htmlFor="city">City</label>
+          <label htmlFor="city">{t("common.city")}</label>
           <select id="city" name="city" value={form.city} onChange={handleChange} className="fm-input">
             {CITIES.map((c) => (
               <option key={c} value={c}>{c}</option>
@@ -123,18 +127,18 @@ export default function AddSenior() {
         </div>
 
         <fieldset className="fm-fieldset" aria-describedby={errors.languages ? "languages-error" : undefined}>
-          <legend className="fm-legend">Languages they speak</legend>
+          <legend className="fm-legend">{t("addSenior.languagesTheySpeak")}</legend>
           <div className="fm-checks">
             {LANGUAGES.map((language) => (
               <label key={language}
                 className={`fm-check ${form.languages.includes(language) ? "fm-check--selected" : ""}`}>
                 <input type="checkbox" checked={form.languages.includes(language)}
                   onChange={() => toggleLanguage(language)} />
-                {language}
+                {t(`langName.${language}`)}
               </label>
             ))}
           </div>
-          {errors.languages && <span id="languages-error" className="fm-error-text">{errors.languages}</span>}
+          {errors.languages && <span id="languages-error" className="fm-error-text">{t(errors.languages)}</span>}
         </fieldset>
 
         {/* GDPR: consent from the senior before saving their details */}
@@ -146,15 +150,15 @@ export default function AddSenior() {
               onChange={(e) => setForm({ ...form, consent: e.target.checked })}
               aria-describedby={errors.consent ? "consent-error" : undefined}
             />
-            I have their permission to save these details and ask for help on their behalf.
+            {t("addSenior.consent")}
           </label>
-          {errors.consent && <span id="consent-error" className="fm-error-text">{errors.consent}</span>}
+          {errors.consent && <span id="consent-error" className="fm-error-text">{t(errors.consent)}</span>}
         </div>
 
         {serverError && <div className="fm-error" role="alert">{serverError}</div>}
 
         <button type="submit" className="fm-submit" disabled={loading}>
-          {loading ? "Please wait…" : "Save"}
+          {loading ? t("common.pleaseWait") : t("addSenior.save")}
         </button>
       </form>
     </div>

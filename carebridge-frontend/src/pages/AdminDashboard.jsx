@@ -10,32 +10,26 @@ import {
   rejectVolunteer,
   getAdminRequests,
 } from "../services/api";
+import { useLanguage } from "../i18n/LanguageContext";
 import "./AdminDashboard.css";
 
-const CATEGORY_LABELS = {
-  grocery: "Grocery shopping",
-  mobility: "Getting around",
-  companionship: "Company",
-  other: "Other help",
-};
+// Category and status texts come from the language files:
+// t("category.grocery"), t("status.Pending") ...
+// The three volunteer tabs: "value" is sent to the server, "labelKey" is the text shown.
 const STATUS_TABS = [
-  { value: "pending", label: "Waiting" },
-  { value: "verified", label: "Verified" },
-  { value: "rejected", label: "Rejected" },
+  { value: "pending", labelKey: "admin.tabPending" },
+  { value: "verified", labelKey: "admin.tabVerified" },
+  { value: "rejected", labelKey: "admin.tabRejected" },
 ];
 const REQUEST_BADGES = {
   Pending: "ad-badge ad-badge--waiting",
   Accepted: "ad-badge ad-badge--accepted",
   Completed: "ad-badge ad-badge--done",
 };
-const REQUEST_LABELS = {
-  Pending: "Waiting",
-  Accepted: "Accepted",
-  Completed: "Done",
-};
 
-function formatDate(isoDate) {
-  return new Date(isoDate).toLocaleString("en-GB", {
+// "locale" comes from the language menu, so the date follows the chosen language.
+function formatDate(isoDate, locale) {
+  return new Date(isoDate).toLocaleString(locale, {
     day: "numeric",
     month: "short",
     hour: "2-digit",
@@ -57,6 +51,7 @@ function fullName(person) {
 }
 
 export default function AdminDashboard() {
+  const { t, locale } = useLanguage(); // texts and date format of the chosen language
   const token = localStorage.getItem("token");
   const user = getSavedUser();
 
@@ -106,25 +101,33 @@ export default function AdminDashboard() {
   // The number cards at the top
   const statCards = stats
     ? [
-        { label: "Seniors", value: stats.seniors },
-        { label: "Family members", value: stats.families },
-        { label: "Volunteers", value: stats.volunteers, note: `${stats.pendingVolunteers} waiting for verification` },
-        { label: "Open requests", value: stats.openRequests, note: `${stats.acceptedRequests} accepted · ${stats.completedRequests} done` },
+        { label: t("admin.seniors"), value: stats.seniors },
+        { label: t("admin.families"), value: stats.families },
+        {
+          label: t("admin.volunteers"),
+          value: stats.volunteers,
+          note: t("admin.waitingNote", { count: stats.pendingVolunteers }),
+        },
+        {
+          label: t("admin.openRequests"),
+          value: stats.openRequests,
+          note: t("admin.requestsNote", { accepted: stats.acceptedRequests, done: stats.completedRequests }),
+        },
       ]
     : [];
 
   return (
     <div className="ad-page">
       <div className="ad-heading">
-        <h1 className="ad-title">Admin</h1>
-        <span className="ad-tag">Signed in as {fullName(user)}</span>
+        <h1 className="ad-title">{t("admin.title")}</h1>
+        <span className="ad-tag">{t("admin.signedInAs", { name: fullName(user) })}</span>
       </div>
 
       {error && <p className="ad-error" role="alert">{error}</p>}
 
       {/* Numbers */}
-      <section aria-label="Overview" className="ad-stats">
-        {stats === null && <p className="ad-info">Loading…</p>}
+      <section aria-label={t("admin.overview")} className="ad-stats">
+        {stats === null && <p className="ad-info">{t("common.loading")}</p>}
         {statCards.map((card) => (
           <div key={card.label} className="ad-stat">
             <span className="ad-stat-label">{card.label}</span>
@@ -136,10 +139,10 @@ export default function AdminDashboard() {
 
       {/* Volunteer verification */}
       <section className="ad-section" aria-labelledby="vol-title">
-        <h2 id="vol-title" className="ad-section-title">Volunteer verification</h2>
-        <p className="ad-info">Each volunteer is checked once. Verified volunteers can accept requests without further checks.</p>
+        <h2 id="vol-title" className="ad-section-title">{t("admin.verificationTitle")}</h2>
+        <p className="ad-info">{t("admin.verificationInfo")}</p>
 
-        <div className="ad-tabs" role="group" aria-label="Verification status">
+        <div className="ad-tabs" role="group" aria-label={t("admin.verificationStatus")}>
           {STATUS_TABS.map((tab) => (
             <button
               key={tab.value}
@@ -148,7 +151,7 @@ export default function AdminDashboard() {
               aria-pressed={volunteerTab === tab.value}
               onClick={() => setVolunteerTab(tab.value)}
             >
-              {tab.label}
+              {t(tab.labelKey)}
             </button>
           ))}
         </div>
@@ -157,18 +160,18 @@ export default function AdminDashboard() {
           <table className="ad-table">
             <thead>
               <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Contact</th>
-                <th scope="col">City</th>
-                <th scope="col">Languages</th>
-                <th scope="col">Signed up</th>
-                {volunteerTab === "pending" && <th scope="col">Actions</th>}
+                <th scope="col">{t("admin.colName")}</th>
+                <th scope="col">{t("admin.colContact")}</th>
+                <th scope="col">{t("admin.colCity")}</th>
+                <th scope="col">{t("admin.colLanguages")}</th>
+                <th scope="col">{t("admin.colSignedUp")}</th>
+                {volunteerTab === "pending" && <th scope="col">{t("admin.colActions")}</th>}
               </tr>
             </thead>
             <tbody>
               {volunteers.length === 0 && (
                 <tr>
-                  <td colSpan="6" className="ad-empty">No volunteers here.</td>
+                  <td colSpan="6" className="ad-empty">{t("admin.noVolunteers")}</td>
                 </tr>
               )}
               {volunteers.map((v) => (
@@ -176,15 +179,15 @@ export default function AdminDashboard() {
                   <td><b>{fullName(v)}</b></td>
                   <td>{v.email}<br />{v.phone}</td>
                   <td>{v.city}</td>
-                  <td>{(v.languages || []).join(", ")}</td>
-                  <td>{formatDate(v.createdAt)}</td>
+                  <td>{(v.languages || []).map((l) => t(`langName.${l}`)).join(", ")}</td>
+                  <td>{formatDate(v.createdAt, locale)}</td>
                   {volunteerTab === "pending" && (
                     <td>
                       <span className="ad-actions">
                         <button type="button" className="ad-btn" disabled={busyId === v._id}
-                          onClick={() => decide(v, "verify")}>Verify</button>
+                          onClick={() => decide(v, "verify")}>{t("admin.verify")}</button>
                         <button type="button" className="ad-btn ad-btn--danger" disabled={busyId === v._id}
-                          onClick={() => decide(v, "reject")}>Reject</button>
+                          onClick={() => decide(v, "reject")}>{t("admin.reject")}</button>
                       </span>
                     </td>
                   )}
@@ -197,39 +200,39 @@ export default function AdminDashboard() {
 
       {/* All requests (read only) */}
       <section className="ad-section" aria-labelledby="req-title">
-        <h2 id="req-title" className="ad-section-title">All requests</h2>
+        <h2 id="req-title" className="ad-section-title">{t("admin.allRequests")}</h2>
         <div className="ad-table-box">
           <table className="ad-table">
             <thead>
               <tr>
-                <th scope="col">Request</th>
-                <th scope="col">For</th>
-                <th scope="col">Posted by</th>
-                <th scope="col">When</th>
-                <th scope="col">Status</th>
-                <th scope="col">Volunteer</th>
+                <th scope="col">{t("admin.colRequest")}</th>
+                <th scope="col">{t("admin.colFor")}</th>
+                <th scope="col">{t("admin.colPostedBy")}</th>
+                <th scope="col">{t("admin.colWhen")}</th>
+                <th scope="col">{t("admin.colStatus")}</th>
+                <th scope="col">{t("admin.colVolunteer")}</th>
               </tr>
             </thead>
             <tbody>
               {requests.length === 0 && (
                 <tr>
-                  <td colSpan="6" className="ad-empty">No requests yet.</td>
+                  <td colSpan="6" className="ad-empty">{t("admin.noRequests")}</td>
                 </tr>
               )}
               {requests.map((r) => (
                 <tr key={r._id}>
-                  <td><b>{CATEGORY_LABELS[r.category] || r.category}</b></td>
+                  <td><b>{t(`category.${r.category}`)}</b></td>
                   <td>{fullName(r.senior)}</td>
                   <td>{fullName(r.createdBy)}</td>
-                  <td>{formatDate(r.date)}</td>
-                  <td><span className={REQUEST_BADGES[r.status]}>{REQUEST_LABELS[r.status] || r.status}</span></td>
+                  <td>{formatDate(r.date, locale)}</td>
+                  <td><span className={REQUEST_BADGES[r.status]}>{t(`status.${r.status}`)}</span></td>
                   <td>{fullName(r.volunteer)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-        <p className="ad-info">Admins can see every request but do not approve them. Seniors and volunteers arrange help directly.</p>
+        <p className="ad-info">{t("admin.footerInfo")}</p>
       </section>
     </div>
   );

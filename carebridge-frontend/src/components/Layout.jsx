@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
+import LanguageSelect from "./LanguageSelect";
+import { useLanguage } from "../i18n/LanguageContext";
 
 /*
   Layout wraps every page with a shared header and renders the matched route
@@ -8,6 +10,7 @@ import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
   The header changes depending on whether someone is logged in:
     - logged out: "How it works", "Log in", "Create account"
     - logged in:  the user's name and a "Log out" button
+  The language menu (English / Svenska / Suomi) is always shown.
 */
 
 // Read the saved user from localStorage (returns null if missing/invalid).
@@ -22,6 +25,7 @@ function readStoredUser() {
 
 function Layout() {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   // useLocation makes Layout re-render on every navigation, so reading
   // localStorage fresh during render picks up a login from another page.
   useLocation();
@@ -32,7 +36,7 @@ function Layout() {
 
   useEffect(() => {
     function handleStorage() {
-      setTick((t) => t + 1);
+      setTick((n) => n + 1);
     }
     window.addEventListener("storage", handleStorage);
     return () => window.removeEventListener("storage", handleStorage);
@@ -58,23 +62,26 @@ function Layout() {
       <header className="site-header">
         <div className="site-header__inner">
           {/* Logo: a green dot + "CareBridge", links back to the home page */}
-          <Link to="/" className="logo" aria-label="CareBridge home">
+          <Link to="/" className="logo" aria-label={t("header.home")}>
             <span className="logo__dot" aria-hidden="true" />
             CareBridge
           </Link>
 
           {/* Right side of the header changes based on login state */}
           <nav className="site-header__nav" aria-label="Main">
+            {/* Language menu: visible on every page, logged in or not */}
+            <LanguageSelect />
+
             {!isLoggedIn && (
               <>
                 <a href="/#how-it-works" className="nav-link">
-                  How it works
+                  {t("header.howItWorks")}
                 </a>
                 <Link to="/login" className="btn btn--outline">
-                  Log in
+                  {t("header.login")}
                 </Link>
                 <Link to="/register" className="btn btn--primary">
-                  Create account
+                  {t("header.createAccount")}
                 </Link>
               </>
             )}
@@ -89,7 +96,7 @@ function Layout() {
                   className="btn btn--outline"
                   onClick={handleLogout}
                 >
-                  Log out
+                  {t("header.logout")}
                 </button>
               </>
             )}

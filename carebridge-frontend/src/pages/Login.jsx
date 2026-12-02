@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { login, saveSession, homePathForRole } from "../services/api";
+import { useLanguage } from "../i18n/LanguageContext";
 import "./Auth.css";
 
 export default function Login() {
   const navigate = useNavigate();
+  const { t } = useLanguage(); // texts in the chosen language
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState({});
@@ -17,10 +19,11 @@ export default function Login() {
     event.preventDefault();
     setServerError("");
 
-    // Simple checks before we bother the server
+    // Simple checks before we bother the server.
+    // We save the KEY of the error text, so it is shown in the chosen language.
     const found = {};
-    if (!/^\S+@\S+\.\S+$/.test(email)) found.email = "Please enter a valid email address.";
-    if (!password) found.password = "Please enter your password.";
+    if (!/^\S+@\S+\.\S+$/.test(email)) found.email = "common.validEmail";
+    if (!password) found.password = "login.enterPassword";
     setErrors(found);
     if (Object.keys(found).length > 0) return;
 
@@ -39,11 +42,11 @@ export default function Login() {
   return (
     <div className="auth-page">
       <section className="auth-card auth-card--narrow">
-        <h1>Log in</h1>
+        <h1>{t("login.title")}</h1>
 
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
           <div className="auth-field">
-            <label htmlFor="email">Email</label>
+            <label htmlFor="email">{t("common.email")}</label>
             <input
               id="email"
               type="email"
@@ -53,11 +56,11 @@ export default function Login() {
               aria-invalid={errors.email ? "true" : "false"}
               aria-describedby={errors.email ? "email-error" : undefined}
             />
-            {errors.email && <span id="email-error" className="auth-error-text">{errors.email}</span>}
+            {errors.email && <span id="email-error" className="auth-error-text">{t(errors.email)}</span>}
           </div>
 
           <div className="auth-field">
-            <label htmlFor="password">Password</label>
+            <label htmlFor="password">{t("common.password")}</label>
             <input
               id="password"
               type="password"
@@ -68,20 +71,20 @@ export default function Login() {
               aria-describedby={errors.password ? "password-error" : undefined}
             />
             {errors.password && (
-              <span id="password-error" className="auth-error-text">{errors.password}</span>
+              <span id="password-error" className="auth-error-text">{t(errors.password)}</span>
             )}
             {/* No function yet: password reset is future work */}
-            <span className="auth-text-link">Forgot password?</span>
+            <span className="auth-text-link">{t("login.forgot")}</span>
           </div>
 
           {serverError && <div className="auth-server-error" role="alert">{serverError}</div>}
 
           <button type="submit" className="auth-submit" disabled={loading}>
-            {loading ? "Please wait…" : "Log in"}
+            {loading ? t("common.pleaseWait") : t("login.title")}
           </button>
 
           <p className="auth-link-row">
-            New to CareBridge? <Link to="/register">Create an account</Link>
+            {t("login.newHere")} <Link to="/register">{t("login.createLink")}</Link>
           </p>
         </form>
       </section>

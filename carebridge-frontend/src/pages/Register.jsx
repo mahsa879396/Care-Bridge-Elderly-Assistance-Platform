@@ -2,32 +2,37 @@
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { register, saveSession, homePathForRole } from "../services/api";
+import { useLanguage } from "../i18n/LanguageContext";
 import "./Auth.css";
 
-// The three roles a person can choose. "value" is what we send to the server.
+// The three roles a person can choose. "value" is what we send to the server,
+// "labelKey" is the key of the text shown (see src/i18n/en.js).
 const ROLES = [
-  { value: "senior", label: "A senior" },
-  { value: "family", label: "Family member" },
-  { value: "volunteer", label: "A volunteer" },
+  { value: "senior", labelKey: "register.roleSenior" },
+  { value: "family", labelKey: "register.roleFamily" },
+  { value: "volunteer", labelKey: "register.roleVolunteer" },
 ];
 const CITIES = ["Lahti", "Helsinki", "Espoo", "Tampere"];
+// These values are sent to the server in English; only the label is translated.
 const LANGUAGES = ["Finnish", "Swedish", "English"];
 
-// Checks the form and returns an object like { email: "Enter a valid email" }.
+// Checks the form and returns an object like { email: "common.validEmail" }.
+// The values are KEYS of texts, so the page can show them in the chosen language.
 // An empty object means everything is fine.
 function validate(form) {
   const errors = {};
-  if (!form.firstName.trim()) errors.firstName = "Please enter your first name.";
-  if (!form.lastName.trim()) errors.lastName = "Please enter your last name.";
-  if (!/^\S+@\S+\.\S+$/.test(form.email)) errors.email = "Please enter a valid email address.";
-  if (!form.phone.trim()) errors.phone = "Please enter your phone number.";
-  if (form.password.length < 8) errors.password = "The password needs at least 8 characters.";
-  if (form.languages.length === 0) errors.languages = "Choose at least one language.";
+  if (!form.firstName.trim()) errors.firstName = "register.enterFirstName";
+  if (!form.lastName.trim()) errors.lastName = "register.enterLastName";
+  if (!/^\S+@\S+\.\S+$/.test(form.email)) errors.email = "common.validEmail";
+  if (!form.phone.trim()) errors.phone = "register.enterPhone";
+  if (form.password.length < 8) errors.password = "register.passwordShort";
+  if (form.languages.length === 0) errors.languages = "common.chooseLanguage";
   return errors;
 }
 
 export default function Register() {
   const navigate = useNavigate();
+  const { t } = useLanguage(); // texts in the chosen language
 
   // If the address is /register?role=volunteer, start with that role selected.
   const [searchParams] = useSearchParams();
@@ -101,7 +106,7 @@ export default function Register() {
           aria-describedby={errors[name] ? errorId : undefined}
         />
         {hint && <span className="auth-hint">{hint}</span>}
-        {errors[name] && <span id={errorId} className="auth-error-text">{errors[name]}</span>}
+        {errors[name] && <span id={errorId} className="auth-error-text">{t(errors[name])}</span>}
       </div>
     );
   }
@@ -109,20 +114,20 @@ export default function Register() {
   return (
     <div className="auth-page">
       <aside className="auth-aside">
-        <h2>Who can join?</h2>
-        <p><b>Seniors</b> post requests for themselves.</p>
-        <p><b>Family members</b> post requests for a parent or relative, and see who accepted.</p>
-        <p><b>Volunteers</b> help nearby. An admin checks your identity once, then you can accept requests.</p>
-        <p>Your phone number is shown only to the person you work with.</p>
+        <h2>{t("register.whoCanJoin")}</h2>
+        <p><b>{t("register.seniorsBold")}</b> {t("register.seniorsText")}</p>
+        <p><b>{t("register.familyBold")}</b> {t("register.familyText")}</p>
+        <p><b>{t("register.volunteersBold")}</b> {t("register.volunteersText")}</p>
+        <p>{t("register.phonePrivacy")}</p>
       </aside>
 
       <section className="auth-card">
-        <h1>Create your account</h1>
+        <h1>{t("register.title")}</h1>
 
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
           {/* Role choice: real radio buttons inside big cards */}
           <fieldset className="auth-fieldset">
-            <legend className="auth-legend">I am…</legend>
+            <legend className="auth-legend">{t("register.iAm")}</legend>
             <div className="auth-roles">
               {ROLES.map((role) => (
                 <label
@@ -136,24 +141,22 @@ export default function Register() {
                     checked={form.role === role.value}
                     onChange={handleChange}
                   />
-                  {role.label}
+                  {t(role.labelKey)}
                 </label>
               ))}
             </div>
-            <p className="auth-note">
-              Volunteers: an admin checks your identity once. After that you can accept requests.
-            </p>
+            <p className="auth-note">{t("register.volunteerNote")}</p>
           </fieldset>
 
           <div className="auth-grid">
-            {textField("firstName", "First name")}
-            {textField("lastName", "Last name")}
-            {textField("email", "Email", "email")}
-            {textField("phone", "Phone", "tel")}
-            {textField("password", "Password", "password", "At least 8 characters")}
+            {textField("firstName", t("common.firstName"))}
+            {textField("lastName", t("common.lastName"))}
+            {textField("email", t("common.email"), "email")}
+            {textField("phone", t("common.phone"), "tel")}
+            {textField("password", t("common.password"), "password", t("register.passwordHint"))}
 
             <div className="auth-field">
-              <label htmlFor="city">City</label>
+              <label htmlFor="city">{t("common.city")}</label>
               <select id="city" name="city" value={form.city} onChange={handleChange} className="auth-input">
                 {CITIES.map((city) => (
                   <option key={city} value={city}>{city}</option>
@@ -167,7 +170,7 @@ export default function Register() {
             className="auth-fieldset"
             aria-describedby={errors.languages ? "languages-error" : undefined}
           >
-            <legend className="auth-legend">Languages I speak</legend>
+            <legend className="auth-legend">{t("register.languagesISpeak")}</legend>
             <div className="auth-checks">
               {LANGUAGES.map((language) => (
                 <label
@@ -179,12 +182,12 @@ export default function Register() {
                     checked={form.languages.includes(language)}
                     onChange={() => toggleLanguage(language)}
                   />
-                  {language}
+                  {t(`langName.${language}`)}
                 </label>
               ))}
             </div>
             {errors.languages && (
-              <span id="languages-error" className="auth-error-text">{errors.languages}</span>
+              <span id="languages-error" className="auth-error-text">{t(errors.languages)}</span>
             )}
           </fieldset>
 
@@ -192,11 +195,11 @@ export default function Register() {
           {serverError && <div className="auth-server-error" role="alert">{serverError}</div>}
 
           <button type="submit" className="auth-submit" disabled={loading}>
-            {loading ? "Please wait…" : "Create account"}
+            {loading ? t("common.pleaseWait") : t("register.submit")}
           </button>
 
           <p className="auth-link-row">
-            Already have an account? <Link to="/login">Log in</Link>
+            {t("register.haveAccount")} <Link to="/login">{t("register.loginLink")}</Link>
           </p>
         </form>
       </section>

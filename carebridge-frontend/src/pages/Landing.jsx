@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useLanguage } from '../i18n/LanguageContext';
 import './LandingMobile.css';
 /*
   Landing page — the public home page of CareBridge.
@@ -67,24 +68,25 @@ function HeartIcon() {
 
 // ===== The three hero action cards =====
 // Each card is a big link that takes the user to the register page.
+// titleKey/descKey are keys in the language files (src/i18n/en.js etc.).
 const heroCards = [
   {
     to: '/register?role=senior',
     icon: <PersonIcon />,
-    title: 'I need help',
-    desc: 'Post a request for yourself',
+    titleKey: 'landing.card1Title',
+    descKey: 'landing.card1Desc',
   },
   {
     to: '/register?role=family',
     icon: <PeopleIcon />,
-    title: 'I help a family member',
-    desc: 'Ask for help for a parent or relative, and follow every step',
+    titleKey: 'landing.card2Title',
+    descKey: 'landing.card2Desc',
   },
   {
     to: '/register?role=volunteer',
     icon: <HeartIcon />,
-    title: 'I want to volunteer',
-    desc: 'Help seniors in your area after a one-time identity check',
+    titleKey: 'landing.card3Title',
+    descKey: 'landing.card3Desc',
   },
 ];
 
@@ -92,44 +94,44 @@ const heroCards = [
 const steps = [
   {
     number: 1,
-    title: 'Ask for help',
-    desc: 'A senior or a family member posts what is needed and when.',
+    titleKey: 'landing.step1Title',
+    descKey: 'landing.step1Desc',
   },
   {
     number: 2,
-    title: 'A volunteer accepts',
-    desc: 'Verified volunteers nearby who speak the language see the request and can accept it.',
+    titleKey: 'landing.step2Title',
+    descKey: 'landing.step2Desc',
   },
   {
     number: 3,
-    title: 'Call and meet',
-    desc: 'Contact details appear for both sides, so you agree on the details by phone.',
+    titleKey: 'landing.step3Title',
+    descKey: 'landing.step3Desc',
   },
 ];
 
 function Landing() {
+  // t(key) gives the text in the language chosen in the header menu
+  const { t } = useLanguage();
+
   return (
     <>
       {/* ===== Hero section ===== */}
       <section className="page hero">
         {/* Left column: badge, heading, intro text */}
         <div className="hero__text">
-          <span className="badge">Community support in Finland</span>
-          <h1 className="hero__heading">Everyday help from people nearby</h1>
-          <p className="hero__intro">
-            Seniors and their families ask for help with shopping, getting around
-            or simply some company. Verified local volunteers answer.
-          </p>
+          <span className="badge">{t('landing.badge')}</span>
+          <h1 className="hero__heading">{t('landing.title')}</h1>
+          <p className="hero__intro">{t('landing.intro')}</p>
         </div>
 
         {/* Right column: three large clickable cards */}
         <div className="hero__cards">
           {heroCards.map((card) => (
-            <Link key={card.title} to={card.to} className="card-link">
+            <Link key={card.to} to={card.to} className="card-link">
               <span className="card-link__icon">{card.icon}</span>
               <span className="card-link__body">
-                <span className="card-link__title">{card.title}</span>
-                <span className="card-link__desc">{card.desc}</span>
+                <span className="card-link__title">{t(card.titleKey)}</span>
+                <span className="card-link__desc">{t(card.descKey)}</span>
               </span>
             </Link>
           ))}
@@ -138,13 +140,13 @@ function Landing() {
 
       {/* ===== How it works ===== */}
       <section id="how-it-works" className="page how-it-works">
-        <h2 className="how-it-works__heading">How it works</h2>
+        <h2 className="how-it-works__heading">{t('landing.howHeading')}</h2>
         <div className="steps">
           {steps.map((step) => (
             <article key={step.number} className="step">
               <span className="step__number">{step.number}</span>
-              <h3 className="step__title">{step.title}</h3>
-              <p className="step__desc">{step.desc}</p>
+              <h3 className="step__title">{t(step.titleKey)}</h3>
+              <p className="step__desc">{t(step.descKey)}</p>
             </article>
           ))}
         </div>
@@ -153,7 +155,7 @@ function Landing() {
       {/* ===== Footer ===== */}
       <footer className="site-footer">
         <div className="page" style={{ padding: '0' }}>
-          CareBridge · A full-stack student project, 2026
+          {t('landing.footer')}
         </div>
       </footer>
     </>
