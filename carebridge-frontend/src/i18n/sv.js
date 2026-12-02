@@ -71,7 +71,6 @@ const sv = {
   "landing.step3Title": "Ring och träffas",
   "landing.step3Desc":
     "Båda får se varandras kontaktuppgifter, så ni kommer överens om detaljerna per telefon.",
-  "landing.footer": "CareBridge · Ett studentprojekt i fullstackutveckling, 2026",
 
   // ===== Log in page =====
   "login.title": "Logga in",

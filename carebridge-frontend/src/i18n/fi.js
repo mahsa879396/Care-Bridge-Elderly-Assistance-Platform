@@ -73,7 +73,6 @@ const fi = {
   "landing.step3Title": "Soittakaa ja tavatkaa",
   "landing.step3Desc":
     "Molemmat näkevät toistensa yhteystiedot, joten sovitte yksityiskohdista puhelimessa.",
-  "landing.footer": "CareBridge · Opiskelijoiden full stack -projekti, 2026",
 
   // ===== Log in page =====
   "login.title": "Kirjaudu sisään",

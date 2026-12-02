@@ -4,10 +4,9 @@ import SpeakButton from '../components/SpeakButton';
 import './LandingMobile.css';
 /*
   Landing page — the public home page of CareBridge.
-  It has three main parts:
+  It has two main parts:
     1. Hero: badge + heading + intro text, and three large action cards
     2. "How it works": three numbered steps
-    3. Footer: a short line about the project
 */
 
 // ===== Inline SVG icons (no emoji, for accessibility and crispness) =====
@@ -162,13 +161,6 @@ function Landing() {
           ))}
         </div>
       </section>
-
-      {/* ===== Footer ===== */}
-      <footer className="site-footer">
-        <div className="page" style={{ padding: '0' }}>
-          {t('landing.footer')}
-        </div>
-      </footer>
     </>
   );
 }
