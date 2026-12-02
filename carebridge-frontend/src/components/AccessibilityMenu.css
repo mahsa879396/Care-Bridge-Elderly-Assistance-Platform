@@ -1,0 +1,160 @@
+/* AccessibilityMenu.css: the Accessibility button + panel in the header,
+   and the two site-wide modes it switches on (Large text, High contrast). */
+
+/* ===== The button and the panel ===== */
+
+.a11y {
+  position: relative; /* the panel opens right under the button */
+}
+
+.a11y__button {
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  background: var(--color-white);
+  color: var(--color-primary);
+  cursor: pointer;
+}
+.a11y__button:hover,
+.a11y__button[aria-expanded="true"] {
+  background: var(--color-light);
+}
+
+.a11y__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  width: 300px;
+  max-width: calc(100vw - 32px);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--color-white);
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.a11y__title {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+/* One row: switch on the left, name and short explanation on the right */
+.a11y__option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+}
+.a11y__hint {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+/* The real checkbox is hidden visually but still works with keyboard and screen readers */
+.a11y__option input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+/* The switch drawn next to it */
+.a11y__switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 52px;
+  height: 30px;
+  margin-top: 2px;
+  border-radius: 15px;
+  background: #6b7280;
+  transition: background-color 0.2s;
+}
+.a11y__switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.2s;
+}
+.a11y__option input:checked + .a11y__switch {
+  background: var(--color-primary);
+}
+.a11y__option input:checked + .a11y__switch::after {
+  transform: translateX(22px);
+}
+.a11y__option input:focus-visible + .a11y__switch {
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+/* ===== Mode 1: Large text =====
+   "zoom" makes everything on the page bigger together: text, buttons, icons
+   and spacing. Because everything grows together, the layout keeps its shape. */
+html.a11y-large-text body {
+  zoom: 1.2;
+}
+/* Phones have less room, so they grow a little less */
+@media (max-width: 600px) {
+  html.a11y-large-text body {
+    zoom: 1.1;
+  }
+}
+
+/* ===== Mode 2: High contrast =====
+   Grey text becomes black, thin light borders become dark and thicker,
+   and links are underlined. The green brand colours stay the same. */
+html.a11y-high-contrast {
+  --color-muted: #000000;
+  --color-text: #000000;
+  --color-border: #111827;
+}
+
+html.a11y-high-contrast :is(
+  .hero__intro, .step__desc, .card-link__desc, .site-footer,
+  .auth-hint, .nr-hint,
+  .sh-info, .sh-card-meta,
+  .fm-info, .fm-card-text,
+  .vf-info, .vf-card-meta, .vf-card-text,
+  .mt-info, .mt-card-text, .mt-contact-label,
+  .ad-info, .ad-stat-label, .ad-stat-note, .ad-empty, .ad-table th,
+  .vi-label, .vi-note
+) {
+  color: #000000;
+}
+
+html.a11y-high-contrast :is(
+  .card-link, .step,
+  .auth-card, .nr-card,
+  .sh-card, .fm-card, .fm-person, .fm-form,
+  .vf-card, .vf-filters, .mt-card,
+  .ad-stat, .ad-table-box, .vi-card
+) {
+  border: 2px solid #111827;
+}
+
+html.a11y-high-contrast :is(input, select, textarea) {
+  border-color: #111827;
+}
+
+/* Plain text links get an underline, so they do not look like normal text */
+html.a11y-high-contrast :is(
+  .auth-link-row a, .fm-text-link, .vf-tasks-link, .nr-back, .mt-back, .fm-back
+) {
+  text-decoration: underline;
+}

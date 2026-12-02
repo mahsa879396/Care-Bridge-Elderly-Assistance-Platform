@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../i18n/LanguageContext';
+import SpeakButton from '../components/SpeakButton';
 import './LandingMobile.css';
 /*
   Landing page — the public home page of CareBridge.
@@ -122,6 +123,8 @@ function Landing() {
           <span className="badge">{t('landing.badge')}</span>
           <h1 className="hero__heading">{t('landing.title')}</h1>
           <p className="hero__intro">{t('landing.intro')}</p>
+          {/* Read the heading and intro aloud */}
+          <SpeakButton text={`${t('landing.title')}. ${t('landing.intro')}`} />
         </div>
 
         {/* Right column: three large clickable cards */}
@@ -140,7 +143,15 @@ function Landing() {
 
       {/* ===== How it works ===== */}
       <section id="how-it-works" className="page how-it-works">
-        <h2 className="how-it-works__heading">{t('landing.howHeading')}</h2>
+        <div className="speak-row">
+          <h2 className="how-it-works__heading">{t('landing.howHeading')}</h2>
+          {/* Read all three steps aloud */}
+          <SpeakButton
+            text={steps
+              .map((step) => `${step.number}. ${t(step.titleKey)}. ${t(step.descKey)}`)
+              .join(' ')}
+          />
+        </div>
         <div className="steps">
           {steps.map((step) => (
             <article key={step.number} className="step">

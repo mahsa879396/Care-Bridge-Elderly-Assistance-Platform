@@ -240,6 +240,34 @@ const fi = {
   "admin.footerInfo":
     "Ylläpitäjä näkee kaikki pyynnöt, mutta ei hyväksy niitä. Ikäihmiset ja vapaaehtoiset sopivat avusta suoraan.",
 
+  // ===== Read aloud button =====
+  "speak.read": "Lue ääneen",
+  "speak.stop": "Lopeta lukeminen",
+  "speak.notSupported": "Selaimesi ei osaa lukea tekstiä ääneen.",
+
+  // ===== Accessibility menu =====
+  "a11y.title": "Saavutettavuus",
+  "a11y.largeText": "Suuri teksti",
+  "a11y.largeTextHint": "Suurentaa tekstiä, painikkeita ja kuvakkeita",
+  "a11y.highContrast": "Korkea kontrasti",
+  "a11y.highContrastHint": "Tummempi teksti ja selkeämmät reunat",
+
+  // ===== Volunteer "Your social impact" card =====
+  "impact.title": "Vaikutuksesi yhteisöön",
+  "impact.yourLevel": "Vapaaehtoisen taso: {medal}",
+  "impact.noMedal": "Ei vielä mitalia",
+  "impact.completed": "Valmiit pyynnöt",
+  "impact.seniorsHelped": "Autetut ikäihmiset",
+  "impact.averageRating": "Arvioiden keskiarvo",
+  "impact.progressLabel": "Edistyminen kohti seuraavaa mitalia",
+  "impact.nextOne": "Vielä 1 valmis pyyntö, niin saavutat tason {medal}.",
+  "impact.nextMany": "Vielä {count} valmista pyyntöä, niin saavutat tason {medal}.",
+  "impact.topLevel": "Olet saavuttanut korkeimman tason. Kiitos avustasi!",
+  "impact.medal.bronze": "Pronssi",
+  "impact.medal.silver": "Hopea",
+  "impact.medal.gold": "Kulta",
+  "impact.medal.platinum": "Platina",
+
   // ===== Page not found =====
   "notFound.title": "Sivua ei löytynyt",
   "notFound.text": "Valitettavasti etsimääsi sivua ei löytynyt.",

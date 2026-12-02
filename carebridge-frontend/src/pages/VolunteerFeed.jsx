@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { getOpenRequests, acceptRequest } from "../services/api";
 import { useLanguage } from "../i18n/LanguageContext";
+import VolunteerImpact from "../components/VolunteerImpact";
+import SpeakButton from "../components/SpeakButton";
 import "./VolunteerFeed.css";
 
 // The kinds of help the server knows. The text shown is t("category.grocery") etc.
@@ -96,6 +98,9 @@ export default function VolunteerFeed() {
         <Link to="/volunteer/tasks" className="vf-tasks-link">{t("volunteer.myTasksLink")}</Link>
       </div>
 
+      {/* Medal, numbers and progress, calculated from the volunteer's own tasks */}
+      <VolunteerImpact />
+
       <div className="vf-layout">
         {/* Filters on the left (on top on phones) */}
         <form className="vf-filters" aria-label={t("volunteer.filters")} onSubmit={(e) => e.preventDefault()}>
@@ -142,7 +147,12 @@ export default function VolunteerFeed() {
           <div className="vf-grid">
             {requests.map((request) => (
               <article key={request._id} className="vf-card">
-                <h3 className="vf-card-title">{t(`category.${request.category}`)}</h3>
+                <div className="speak-row">
+                  <h3 className="vf-card-title">{t(`category.${request.category}`)}</h3>
+                  <SpeakButton
+                    text={`${t(`category.${request.category}`)}. ${formatDate(request.date, locale)}. ${request.description}`}
+                  />
+                </div>
                 <p className="vf-card-meta">
                   {request.senior?.firstName || t("volunteer.senior")} · {request.city} ·{" "}
                   {t(`langName.${request.language}`)}
