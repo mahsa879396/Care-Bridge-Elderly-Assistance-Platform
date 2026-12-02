@@ -158,3 +158,7 @@ fieldset.auth-fieldset { margin: 0; padding: 0; border: 0; }
   .auth-grid, .auth-roles { grid-template-columns: 1fr; }
   .auth-submit { align-self: stretch; }
 }
+
+/* Page title with a read-aloud button next to it */
+.auth-card .speak-row { margin-bottom: 24px; }
+.auth-card .speak-row h1 { margin: 0; }

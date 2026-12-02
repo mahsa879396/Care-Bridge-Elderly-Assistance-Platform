@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { register, saveSession, homePathForRole } from "../services/api";
 import { useLanguage } from "../i18n/LanguageContext";
+import SpeakButton from "../components/SpeakButton";
 import "./Auth.css";
 
 // The three roles a person can choose. "value" is what we send to the server,
@@ -122,7 +123,10 @@ export default function Register() {
       </aside>
 
       <section className="auth-card">
-        <h1>{t("register.title")}</h1>
+        <div className="speak-row">
+          <h1>{t("register.title")}</h1>
+          <SpeakButton text={`${t("register.title")}. ${t("register.guide")}`} />
+        </div>
 
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
           {/* Role choice: real radio buttons inside big cards */}

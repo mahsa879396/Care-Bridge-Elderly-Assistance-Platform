@@ -82,6 +82,7 @@ const en = {
   "login.forgot": "Forgot password?",
   "login.newHere": "New to CareBridge?",
   "login.createLink": "Create an account",
+  "login.guide": "Write your email and your password, then press \"Log in\".",
 
   // ===== Create account page =====
   "register.roleSenior": "A senior",
@@ -109,6 +110,7 @@ const en = {
   "register.submit": "Create account",
   "register.haveAccount": "Already have an account?",
   "register.loginLink": "Log in",
+  "register.guide": "Choose who you are, fill in your details and the languages you speak, then press \"Create account\".",
 
   // ===== Senior home page =====
   "senior.askHelp": "Ask for help",
@@ -144,6 +146,7 @@ const en = {
   "newRequest.errCity": "Please enter the city.",
   "newRequest.submit": "Send request",
   "newRequest.hint": "Volunteers nearby who speak your language get a notification.",
+  "newRequest.guide": "Choose the kind of help, tell us what you need, then choose the day and time. Press \"Send request\" when you are ready.",
 
   // ===== Family home page =====
   "family.peopleYouHelp": "People you help",
@@ -171,6 +174,7 @@ const en = {
   "addSenior.consent":
     "I have their permission to save these details and ask for help on their behalf.",
   "addSenior.save": "Save",
+  "addSenior.guide": "Write their name and phone number, choose their city and languages, confirm you have their permission, then press \"Save\".",
 
   // ===== Volunteer feed page =====
   "volunteer.title": "Requests near you",

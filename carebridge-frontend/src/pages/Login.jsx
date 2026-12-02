@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { login, saveSession, homePathForRole } from "../services/api";
 import { useLanguage } from "../i18n/LanguageContext";
+import SpeakButton from "../components/SpeakButton";
 import "./Auth.css";
 
 export default function Login() {
@@ -42,7 +43,10 @@ export default function Login() {
   return (
     <div className="auth-page">
       <section className="auth-card auth-card--narrow">
-        <h1>{t("login.title")}</h1>
+        <div className="speak-row">
+          <h1>{t("login.title")}</h1>
+          <SpeakButton text={`${t("login.title")}. ${t("login.guide")}`} />
+        </div>
 
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
           <div className="auth-field">

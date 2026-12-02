@@ -81,6 +81,7 @@ const fi = {
   "login.forgot": "Unohditko salasanan?",
   "login.newHere": "Uusi CareBridgessä?",
   "login.createLink": "Luo tili",
+  "login.guide": "Kirjoita sähköpostiosoitteesi ja salasanasi ja paina sitten \"Kirjaudu sisään\".",
 
   // ===== Create account page =====
   "register.roleSenior": "Ikäihminen",
@@ -108,6 +109,7 @@ const fi = {
   "register.submit": "Luo tili",
   "register.haveAccount": "Onko sinulla jo tili?",
   "register.loginLink": "Kirjaudu",
+  "register.guide": "Valitse kuka olet, täytä tietosi ja kielet, joita puhut, ja paina sitten \"Luo tili\".",
 
   // ===== Senior home page =====
   "senior.askHelp": "Pyydä apua",
@@ -143,6 +145,7 @@ const fi = {
   "newRequest.errCity": "Kirjoita kaupunki.",
   "newRequest.submit": "Lähetä pyyntö",
   "newRequest.hint": "Lähellä olevat vapaaehtoiset, jotka puhuvat kieltäsi, saavat ilmoituksen.",
+  "newRequest.guide": "Valitse avun tyyppi, kerro mitä tarvitset ja valitse päivä ja kellonaika. Paina lopuksi \"Lähetä pyyntö\".",
 
   // ===== Family home page =====
   "family.peopleYouHelp": "Henkilöt, joita autat",
@@ -170,6 +173,7 @@ const fi = {
   "addSenior.consent":
     "Minulla on hänen lupansa tallentaa nämä tiedot ja pyytää apua hänen puolestaan.",
   "addSenior.save": "Tallenna",
+  "addSenior.guide": "Kirjoita hänen nimensä ja puhelinnumeronsa, valitse kaupunki ja kielet, vahvista että sinulla on hänen lupansa ja paina sitten \"Tallenna\".",
 
   // ===== Volunteer feed page =====
   "volunteer.title": "Pyynnöt lähelläsi",

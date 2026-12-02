@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { createRequest } from "../services/api";
 import { useLanguage } from "../i18n/LanguageContext";
+import SpeakButton from "../components/SpeakButton";
 import "./NewRequest.css";
 
 // The four kinds of help. "value" is what we send to the server (API contract).
@@ -160,6 +161,11 @@ export default function NewRequest() {
     }
   }
 
+  // The page title, used on screen and by the read-aloud button
+  const pageTitle = isFamily
+    ? t("newRequest.titleFamily", { name: seniorName || t("newRequest.yourRelative") })
+    : t("newRequest.titleSelf");
+
   // Props that connect an input to its error text (for screen readers too).
   function errorProps(name) {
     return {
@@ -187,11 +193,11 @@ export default function NewRequest() {
       </Link>
 
       <form className="nr-card" onSubmit={handleSubmit} noValidate>
-        <h1 className="nr-title">
-          {isFamily
-            ? t("newRequest.titleFamily", { name: seniorName || t("newRequest.yourRelative") })
-            : t("newRequest.titleSelf")}
-        </h1>
+        {/* Title with a speaker button that reads the title and a short guide */}
+        <div className="speak-row">
+          <h1 className="nr-title">{pageTitle}</h1>
+          <SpeakButton text={`${pageTitle} ${t("newRequest.guide")}`} />
+        </div>
 
         {/* Category: real radio buttons shown as big tiles */}
         <fieldset className="nr-fieldset">

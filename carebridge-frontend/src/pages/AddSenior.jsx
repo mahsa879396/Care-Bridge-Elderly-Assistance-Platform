@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { addManagedSenior } from "../services/api";
 import { useLanguage } from "../i18n/LanguageContext";
+import SpeakButton from "../components/SpeakButton";
 import "./Family.css";
 
 const CITIES = ["Lahti", "Helsinki", "Espoo", "Tampere"];
@@ -108,7 +109,12 @@ export default function AddSenior() {
       </Link>
 
       <form className="fm-form" onSubmit={handleSubmit} noValidate>
-        <h1 className="fm-title">{t("addSenior.title")}</h1>
+        <div className="speak-row">
+          <h1 className="fm-title">{t("addSenior.title")}</h1>
+          <SpeakButton
+            text={`${t("addSenior.title")}. ${t("addSenior.intro")} ${t("addSenior.guide")}`}
+          />
+        </div>
         <p className="fm-info">{t("addSenior.intro")}</p>
 
         <div className="fm-grid">
