@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import LanguageSelect from "./LanguageSelect";
+import AccessibilityMenu from "./AccessibilityMenu";
 import { useLanguage } from "../i18n/LanguageContext";
 
 /*
@@ -71,6 +72,8 @@ function Layout() {
           <nav className="site-header__nav" aria-label="Main">
             {/* Language menu: visible on every page, logged in or not */}
             <LanguageSelect />
+            {/* Accessibility settings: Large text and High contrast */}
+            <AccessibilityMenu />
 
             {!isLoggedIn && (
               <>

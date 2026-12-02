@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { getMyRequests, completeRequest } from "../services/api";
 import { useLanguage } from "../i18n/LanguageContext";
+import SpeakButton from "../components/SpeakButton";
 import "./MyTasks.css";
 
 // Category texts come from the language files: t("category.grocery") etc.
@@ -96,7 +97,12 @@ export default function MyTasks() {
         {visible.map((task) => (
           <article key={task._id} className="mt-card">
             <div className="mt-card-top">
-              <h2 className="mt-card-title">{t(`category.${task.category}`)}</h2>
+              <div className="speak-row">
+                <h2 className="mt-card-title">{t(`category.${task.category}`)}</h2>
+                <SpeakButton
+                  text={`${t(`category.${task.category}`)}. ${formatDate(task.date, locale)}. ${task.city}. ${task.description}`}
+                />
+              </div>
               <span className={`mt-badge ${task.status === "Completed" ? "mt-badge--done" : "mt-badge--accepted"}`}>
                 {t(`status.${task.status}`)}
               </span>

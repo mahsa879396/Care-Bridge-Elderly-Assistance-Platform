@@ -13,6 +13,7 @@ import {
   rateRequest,
 } from "../services/api";
 import { useLanguage } from "../i18n/LanguageContext";
+import SpeakButton from "../components/SpeakButton";
 import "./Family.css";
 
 // Category and status texts come from the language files:
@@ -235,7 +236,12 @@ export default function FamilyHome() {
             return (
               <article key={request._id} className="fm-card">
                 <div className="fm-card-top">
-                  <h3 className="fm-card-title">{t(`category.${request.category}`)}</h3>
+                  <div className="speak-row">
+                    <h3 className="fm-card-title">{t(`category.${request.category}`)}</h3>
+                    <SpeakButton
+                      text={`${t(`category.${request.category}`)}. ${t(`status.${request.status}`)}. ${formatDate(request.date, locale)}. ${request.description || ""}`}
+                    />
+                  </div>
                   <span className={badgeClass}>{t(`status.${request.status}`)}</span>
                 </div>
                 <p className="fm-info">

@@ -1,0 +1,75 @@
+/* VolunteerImpact.css: the "Your social impact" card. Class names start with "vi-". */
+
+.vi-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-bottom: 28px;
+  padding: 22px;
+  background: #ffffff;
+  border: 2px solid #e5e7eb;
+  border-radius: 16px;
+}
+
+.vi-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.vi-title { margin: 0; font-size: 24px; }
+.vi-level { margin: 4px 0 0; font-size: 18px; font-weight: 700; color: #047857; }
+
+/* Medal colours */
+.vi-medal { flex-shrink: 0; }
+.vi-medal--none { color: #d1d5db; }
+.vi-medal--bronze { color: #a0522d; }
+.vi-medal--silver { color: #6b7280; }
+.vi-medal--gold { color: #b7791f; }
+.vi-medal--platinum { color: #1e3a8a; }
+
+/* Three numbers side by side (one under another on small phones) */
+.vi-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.vi-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  background: #ecfdf5;
+  border-radius: 12px;
+}
+.vi-value { font-size: 28px; font-weight: 700; color: #064e3b; }
+.vi-label { font-size: 15px; color: #374151; }
+
+/* Progress bar */
+.vi-bar {
+  height: 16px;
+  background: #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.vi-bar-fill {
+  height: 100%;
+  background: #047857;
+  border-radius: 8px;
+  transition: width 0.4s;
+}
+.vi-note { margin: 0; font-size: 17px; color: #374151; }
+
+.vi-error {
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 2px solid #b91c1c;
+  background: #fef2f2;
+  color: #7f1d1d;
+  font-weight: 700;
+}
+
+@media (max-width: 520px) {
+  .vi-stats { grid-template-columns: 1fr; }
+  .vi-value { font-size: 24px; }
+}

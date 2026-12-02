@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { getMyRequests, cancelRequest, completeRequest, rateRequest } from "../services/api";
 import { useLanguage } from "../i18n/LanguageContext";
+import SpeakButton from "../components/SpeakButton";
 import "./SeniorHome.css";
 
 // The category text comes from the language files: t("category.grocery") etc.
@@ -163,9 +164,14 @@ export default function SeniorHome() {
             <article key={request._id} className="sh-card">
               <div className="sh-card-row">
                 <div className="sh-card-text">
-                  <h3 className="sh-card-title">
-                    {t(`category.${request.category}`)}
-                  </h3>
+                  <div className="speak-row">
+                    <h3 className="sh-card-title">
+                      {t(`category.${request.category}`)}
+                    </h3>
+                    <SpeakButton
+                      text={`${t(`category.${request.category}`)}. ${t(`status.${request.status}`)}. ${formatDate(request.date, locale)}. ${request.description}`}
+                    />
+                  </div>
                   <p className="sh-card-meta">
                     {formatDate(request.date, locale)} · {request.description}
                   </p>

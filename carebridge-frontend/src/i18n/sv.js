@@ -238,6 +238,34 @@ const sv = {
   "admin.footerInfo":
     "Administratörer ser alla förfrågningar men godkänner dem inte. Äldre och volontärer kommer överens direkt.",
 
+  // ===== Read aloud button =====
+  "speak.read": "Läs upp",
+  "speak.stop": "Sluta läsa",
+  "speak.notSupported": "Din webbläsare kan inte läsa upp text.",
+
+  // ===== Accessibility menu =====
+  "a11y.title": "Tillgänglighet",
+  "a11y.largeText": "Stor text",
+  "a11y.largeTextHint": "Gör text, knappar och ikoner större",
+  "a11y.highContrast": "Hög kontrast",
+  "a11y.highContrastHint": "Mörkare text och tydligare kanter",
+
+  // ===== Volunteer "Your social impact" card =====
+  "impact.title": "Din sociala insats",
+  "impact.yourLevel": "Volontär på nivån {medal}",
+  "impact.noMedal": "Ingen medalj ännu",
+  "impact.completed": "Avslutade förfrågningar",
+  "impact.seniorsHelped": "Äldre som du har hjälpt",
+  "impact.averageRating": "Medelbetyg",
+  "impact.progressLabel": "Framsteg mot nästa medalj",
+  "impact.nextOne": "Slutför 1 förfrågan till för att nå nivån {medal}.",
+  "impact.nextMany": "Slutför {count} förfrågningar till för att nå nivån {medal}.",
+  "impact.topLevel": "Du har nått den högsta nivån. Tack för din hjälp!",
+  "impact.medal.bronze": "Brons",
+  "impact.medal.silver": "Silver",
+  "impact.medal.gold": "Guld",
+  "impact.medal.platinum": "Platina",
+
   // ===== Page not found =====
   "notFound.title": "Sidan hittades inte",
   "notFound.text": "Tyvärr hittade vi inte sidan du letade efter.",

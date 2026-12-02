@@ -1,0 +1,52 @@
+/* SpeakButton.css: the round speaker button that reads text aloud. */
+
+.speak {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  vertical-align: middle;
+}
+
+/* Round, 48px button: easy to tap */
+.speak__btn {
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 2px solid #047857;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #047857;
+  cursor: pointer;
+}
+.speak__btn:hover { background: #ecfdf5; }
+
+/* While reading: filled green, so it is clear something is happening */
+.speak__btn--on {
+  background: #047857;
+  color: #ffffff;
+}
+.speak__btn--on:hover { background: #065f46; }
+
+.speak__btn:focus-visible {
+  outline: 4px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+/* "Your browser cannot read text aloud" */
+.speak__note {
+  font-size: 15px;
+  color: #7f1d1d;
+}
+
+/* A heading or title with a speaker button next to it */
+.speak-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}

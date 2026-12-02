@@ -241,6 +241,34 @@ const en = {
   "admin.footerInfo":
     "Admins can see every request but do not approve them. Seniors and volunteers arrange help directly.",
 
+  // ===== Read aloud button =====
+  "speak.read": "Read aloud",
+  "speak.stop": "Stop reading",
+  "speak.notSupported": "Your browser cannot read text aloud.",
+
+  // ===== Accessibility menu =====
+  "a11y.title": "Accessibility",
+  "a11y.largeText": "Large text",
+  "a11y.largeTextHint": "Makes text, buttons and icons bigger",
+  "a11y.highContrast": "High contrast",
+  "a11y.highContrastHint": "Darker text and clearer borders",
+
+  // ===== Volunteer "Your social impact" card =====
+  "impact.title": "Your social impact",
+  "impact.yourLevel": "{medal} Volunteer",
+  "impact.noMedal": "No medal yet",
+  "impact.completed": "Requests completed",
+  "impact.seniorsHelped": "Seniors helped",
+  "impact.averageRating": "Average rating",
+  "impact.progressLabel": "Progress to the next medal",
+  "impact.nextOne": "Complete 1 more request to become a {medal} Volunteer.",
+  "impact.nextMany": "Complete {count} more requests to become a {medal} Volunteer.",
+  "impact.topLevel": "You have reached the highest level. Thank you for your help!",
+  "impact.medal.bronze": "Bronze",
+  "impact.medal.silver": "Silver",
+  "impact.medal.gold": "Gold",
+  "impact.medal.platinum": "Platinum",
+
   // ===== Page not found =====
   "notFound.title": "Page not found",
   "notFound.text": "Sorry, we couldn't find the page you were looking for.",

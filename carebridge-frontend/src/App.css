@@ -346,3 +346,11 @@
     flex-wrap: wrap;
   }
 }
+
+/* "How it works" heading with a read-aloud button next to it */
+.how-it-works .speak-row {
+  margin-bottom: 2rem;
+}
+.how-it-works .speak-row .how-it-works__heading {
+  margin-bottom: 0;
+}
