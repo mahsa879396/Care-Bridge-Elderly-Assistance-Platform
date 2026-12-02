@@ -62,9 +62,10 @@ function Layout() {
       {/* ===== Site header ===== */}
       <header className="site-header">
         <div className="site-header__inner">
-          {/* Logo: a green dot + "CareBridge", links back to the home page */}
+          {/* Logo: the CareBridge picture + the name, links back to the home page.
+              alt="" because the name is written right next to it. */}
           <Link to="/" className="logo" aria-label={t("header.home")}>
-            <span className="logo__dot" aria-hidden="true" />
+            <img src="/logo-mark.png" alt="" className="logo__img" />
             CareBridge
           </Link>
 

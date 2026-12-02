@@ -37,6 +37,14 @@
   text-decoration: none;
 }
 
+/* The logo picture: about as tall as the header buttons */
+.logo__img {
+  height: 44px;
+  width: auto;
+  flex-shrink: 0;
+}
+
+/* (Old green dot, no longer used) */
 .logo__dot {
   width: 1rem;
   height: 1rem;
@@ -353,4 +361,9 @@
 }
 .how-it-works .speak-row .how-it-works__heading {
   margin-bottom: 0;
+}
+
+/* Very small phones: a slightly smaller logo so the header fits */
+@media (max-width: 480px) {
+  .logo__img { height: 36px; }
 }
