@@ -1,6 +1,8 @@
+<p align="center"><img src="carebridge-frontend/public/logo-full.png" alt="CareBridge logo" width="260"></p>
+
 # CareBridge – Elderly Assistance Platform
 
-CareBridge is a responsive web application that connects seniors in Finland with local volunteers for everyday help: grocery shopping, getting around, or simply some company. Seniors (or their family members) post a request, verified volunteers nearby filter and accept it, and both sides see the status and each other's contact details to agree on the details by phone.
+CareBridge is a responsive web application that connects seniors in Finland with local volunteers for everyday help: grocery shopping, getting around, or simply some company. Seniors (or their family members) post a request, approved volunteers nearby filter and accept it, and both sides see the status and each other's contact details to agree on the details by phone. The whole site works in English, Swedish and Finnish.
 
 **Team:** Maryam Dangchi (backend) · Mahsa Esmaeilnia (frontend)
 
@@ -10,9 +12,14 @@ CareBridge is a responsive web application that connects seniors in Finland with
 
 ## Features
 
+### For everyone
+- **Three languages:** English, Svenska and Suomi, chosen from a menu in the header; the choice is remembered in the browser
+- **Accessibility menu:** *Large text* (makes text, buttons and icons bigger) and *High contrast* (darker text and clearer borders), each on or off on its own and remembered in the browser
+- **Read aloud:** a speaker button reads the landing page, every request card and the guide of each form page aloud, in the chosen language, using the browser's own Web Speech API (no outside service)
+
 ### Seniors
 - Register and log in
-- Ask for help: choose a category, describe the task, pick day, time, language and city
+- Ask for help: choose a category, describe the task, pick day, time, language and city (a day in the past shows an error under *Day*, a time that has already passed today shows it under *Time*)
 - See all their requests with status: Waiting, Accepted, Done
 - See the volunteer's name and phone number once a request is accepted
 - Cancel a request while it is still waiting
@@ -25,10 +32,11 @@ CareBridge is a responsive web application that connects seniors in Finland with
 - Mark the help as done and rate the volunteer
 
 ### Volunteers
-- Register; an admin verifies their identity **once**, after that they can accept requests without further checks
+- Register; an admin reviews and approves their account **once**, after that they can accept requests without further checks (until then the API answers 403)
 - Browse open requests near them, filtered by city, language and type of help
-- Accept a request; the senior's contact details then appear in **My tasks**
+- Accept a request; the senior's contact details then appear in **My tasks**. If two volunteers accept the same request at the same moment, only one wins: the status changes from Pending to Accepted in one database step, and the other gets `409`
 - Mark a task as done
+- **Your social impact** card: requests completed, seniors helped, average rating, and a medal (Bronze at 1, Silver at 5, Gold at 10, Platinum at 15 completed requests) with a progress bar to the next one. It is calculated from the volunteer's own requests, with no extra database model
 
 ### Admin
 - Overview of the platform (number of seniors, family members, volunteers, requests)
@@ -41,7 +49,7 @@ CareBridge is a responsive web application that connects seniors in Finland with
 
 | Part | Technology |
 | --- | --- |
-| Frontend | React 19, Vite, React Router |
+| Frontend | React 19, Vite, React Router, plain CSS (no UI library) |
 | Backend | Node.js, Express (MVC structure) |
 | Database | MongoDB Atlas with Mongoose |
 | Authentication | JWT (JSON Web Tokens), passwords hashed with bcrypt |
@@ -65,10 +73,15 @@ React (browser)  <—— HTTP + JSON ——>  Express API  <——>  MongoDB Atl
 ```
 CareBridge/
 ├── carebridge-frontend/        React app
+│   ├── public/                 Logo and browser icons
 │   └── src/
-│       ├── components/         Layout (header)
-│       ├── pages/              One file per page (+ its CSS)
-│       └── services/api.js     All calls to the backend
+│       ├── components/         Layout (header), LanguageSelect, AccessibilityMenu,
+│       │                       SpeakButton (read aloud), VolunteerImpact (impact card)
+│       ├── i18n/               en.js, sv.js, fi.js texts + LanguageProvider (React Context)
+│       ├── pages/              One file per page (+ its CSS, with its own class prefix)
+│       ├── services/api.js     All calls to the backend
+│       ├── accessibility.js    Saves and applies Large text / High contrast
+│       └── impact.js           Medal and impact calculation
 └── carebridge-backend/         Express API
     └── src/
         ├── config/db.js        MongoDB connection
@@ -166,7 +179,9 @@ All responses are JSON. Errors always have the shape `{"message": "..."}`.
 | PATCH | `/api/admin/volunteers/:id/verify` and `/reject` | Admin |
 | GET | `/api/admin/users?role=` and `/api/admin/requests?status=` | Admin |
 
-Status codes used: `200` OK, `201` Created, `400` invalid input, `401` not logged in or bad token, `403` not allowed, `404` not found, `409` conflict (for example the request was already accepted).
+Status codes used: `200` OK, `201` Created, `400` invalid input, `401` not logged in or bad token, `403` not allowed, `404` not found, `409` conflict (for example the request was already accepted or already rated), `500` server error.
+
+Server error messages are in English; all texts written by the frontend are translated.
 
 ---
 
@@ -174,6 +189,9 @@ Status codes used: `200` OK, `201` Created, `400` invalid input, `401` not logge
 
 Most users are seniors, so accessibility was a main goal (as suggested in the proposal feedback):
 
+- **Accessibility menu** in the header: *Large text* and *High contrast*, saved in the browser
+- **Read aloud** button on the landing page, on every request card and on the form pages
+- The page's `lang` attribute follows the chosen language, so screen readers use the right voice
 - Large base font (18px) and the **Atkinson Hyperlegible** typeface, designed for low-vision readers
 - Buttons and inputs at least 48px high
 - High-contrast text and button colors
@@ -194,15 +212,18 @@ Most users are seniors, so accessibility was a main goal (as suggested in the pr
 
 ## How we built it
 
-We planned the architecture, data model, API contract and UI design ourselves before writing code, and designed every screen for each role first. We then worked on separate branches (one feature per branch). Every pull request was reviewed and approved by the other team member before merging into `main`, which is protected.
+We planned the architecture, data model, API contract and UI design ourselves before writing code, and designed every screen for each role first. We then worked on separate branches (one feature per branch). Every pull request was reviewed and approved by the other team member before merging into `main`.
 
 We built the project incrementally, one small step at a time, using AI tools (Trae and Claude) as a coding assistant. Along the way, we relied on AI to clarify unfamiliar concepts and help debug errors when issues came up. Every feature was tested manually—verifying the backend with PowerShell requests and testing the frontend in the browser, starting in mock mode before connecting to the real API.
 
 ## Future work
 
-- In-app notifications for volunteers when a new matching request is posted
+- In-app notifications for volunteers, seniors and families when something changes
+- Smart matching: show each volunteer the most suitable requests first
+- Server error messages in all three languages
+- Closing requests automatically when their date has passed
+- Automated tests
 - Linking a family member to a senior who has their own account
-- Finnish and Swedish versions of the interface
 - Municipality accounts for city welfare departments
 - Password reset by email
 - Monthly community events (optional birth month, with consent)
