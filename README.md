@@ -214,7 +214,7 @@ Most users are seniors, so accessibility was a main goal (as suggested in the pr
 
 We planned the architecture, data model, API contract and UI design ourselves before writing code, and designed every screen for each role first. We then worked on separate branches (one feature per branch). Every pull request was reviewed and approved by the other team member before merging into `main`.
 
-We built the project incrementally, one small step at a time, using AI tools (Trae and Claude) as a coding assistant. Along the way, we relied on AI to clarify unfamiliar concepts and help debug errors when issues came up. Every feature was tested manually—verifying the backend with PowerShell requests and testing the frontend in the browser, starting in mock mode before connecting to the real API.
+The project was built incrementally in small steps, with AI tools (Trae and Claude) used selectively to clarify unfamiliar concepts, debug issues, and assist with parts of the code, while keeping core development hands-on.
 
 ## Future work
 
