@@ -107,6 +107,8 @@ const sv = {
   "register.haveAccount": "Har du redan ett konto?",
   "register.loginLink": "Logga in",
   "register.guide": "Välj vem du är, fyll i dina uppgifter och de språk du talar och tryck sedan på \"Skapa konto\".",
+  "register.skillsTitle": "Hjälp jag kan ge",
+  "register.skillsHint": "Frivilligt. Förfrågningar som passar visas först, och du kan ändra detta senare.",
 
   // ===== Senior home page =====
   "senior.askHelp": "Be om hjälp",
@@ -187,6 +189,17 @@ const sv = {
   "volunteer.aSenior": "en äldre person",
   "volunteer.accept": "Acceptera",
   "volunteer.contactAfter": "Kontaktuppgifterna visas när du har accepterat.",
+  "volunteer.mySkills": "Mina färdigheter",
+  "volunteer.mySkillsHint": "Förfrågningar som passar dina färdigheter, din stad och dina språk visas först.",
+  "volunteer.saveSkills": "Spara färdigheter",
+  "volunteer.skillsSaved": "Dina färdigheter är sparade.",
+  "volunteer.onlyMySkills": "Bara mina färdigheter",
+  "volunteer.matchPerfect": "Perfekt matchning",
+  "volunteer.matchGood": "Bra matchning",
+  "volunteer.matchBecause": "Passar: {reasons}",
+  "volunteer.reasonSkill": "dina färdigheter",
+  "volunteer.reasonCity": "din stad",
+  "volunteer.reasonLanguage": "ditt språk",
   "volunteer.success":
     "Tack! Du accepterade \"{category}\" för {name}. Telefonnumret finns nu under Mina uppdrag.",
 

@@ -109,6 +109,8 @@ const fi = {
   "register.haveAccount": "Onko sinulla jo tili?",
   "register.loginLink": "Kirjaudu",
   "register.guide": "Valitse kuka olet, täytä tietosi ja kielet, joita puhut, ja paina sitten \"Luo tili\".",
+  "register.skillsTitle": "Apu, jota voin antaa",
+  "register.skillsHint": "Vapaaehtoinen. Sopivat pyynnöt näytetään ensin, ja voit muuttaa tätä myöhemmin.",
 
   // ===== Senior home page =====
   "senior.askHelp": "Pyydä apua",
@@ -189,6 +191,17 @@ const fi = {
   "volunteer.aSenior": "ikäihminen",
   "volunteer.accept": "Hyväksy",
   "volunteer.contactAfter": "Yhteystiedot näkyvät, kun olet hyväksynyt pyynnön.",
+  "volunteer.mySkills": "Taitoni",
+  "volunteer.mySkillsHint": "Taitojasi, kaupunkiasi ja kieliäsi vastaavat pyynnöt näytetään ensin.",
+  "volunteer.saveSkills": "Tallenna taidot",
+  "volunteer.skillsSaved": "Taitosi on tallennettu.",
+  "volunteer.onlyMySkills": "Vain omat taitoni",
+  "volunteer.matchPerfect": "Täydellinen osuma",
+  "volunteer.matchGood": "Hyvä osuma",
+  "volunteer.matchBecause": "Sopii: {reasons}",
+  "volunteer.reasonSkill": "taitosi",
+  "volunteer.reasonCity": "kaupunkisi",
+  "volunteer.reasonLanguage": "kielesi",
   "volunteer.success":
     "Kiitos! Hyväksyit pyynnön \"{category}\" (pyytäjä: {name}). Puhelinnumero löytyy nyt kohdasta Omat tehtävät.",
 

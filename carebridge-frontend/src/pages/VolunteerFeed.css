@@ -114,6 +114,51 @@
   outline-offset: 2px;
 }
 
+/* Matching: "Only my skills" toggle, the My skills box and the match labels */
+.vf-toggle { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; cursor: pointer; }
+.vf-toggle input { width: 22px; height: 22px; accent-color: #047857; }
+.vf-skills {
+  margin: 0;
+  padding: 18px 0 0;
+  border: 0;
+  border-top: 1px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.vf-skills-hint { margin: 0; font-size: 15px; color: #374151; }
+.vf-save {
+  min-height: 48px;
+  border: 2px solid #047857;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #047857;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.vf-save:hover { background: #ecfdf5; }
+.vf-save:disabled { opacity: 0.6; cursor: wait; }
+.vf-skills-saved { margin: 0; font-size: 15px; font-weight: 700; color: #064e3b; }
+.vf-card--perfect { border-color: #047857; }
+.vf-match {
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #78350f;
+  font-size: 15px;
+  font-weight: 700;
+}
+.vf-match--perfect { background: #047857; color: #ffffff; }
+.vf-card-reasons { margin: 0; font-size: 15px; color: #064e3b; font-weight: 700; }
+.vf-save:focus-visible,
+.vf-toggle input:focus-visible {
+  outline: 4px solid #f59e0b;
+  outline-offset: 2px;
+}
+
 /* Phones */
 @media (max-width: 768px) {
   .vf-page { padding: 20px 16px 32px; }
