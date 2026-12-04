@@ -5,6 +5,13 @@ import User from '../models/User.js';
 // "admin" is intentionally excluded so nobody can self-register as admin.
 const ALLOWED_ROLES = ['senior', 'family', 'volunteer'];
 
+// The kinds of help a volunteer can choose as skills (same as request categories).
+const SKILLS = ['grocery', 'mobility', 'companionship', 'other'];
+
+// True when "skills" is a list that holds only known skills (an empty list is fine).
+const isValidSkills = (skills) =>
+  Array.isArray(skills) && skills.every((skill) => SKILLS.includes(skill));
+
 // Create a JWT for a user. The payload holds only the id and role,
 // and the token expires after 1 day.
 const signToken = (user) =>
@@ -14,7 +21,7 @@ const signToken = (user) =>
 // Creates a new user and returns a token plus the user (without the password).
 export const register = async (req, res, next) => {
   try {
-    const { firstName, lastName, email, phone, password, role, languages, city } = req.body;
+    const { firstName, lastName, email, phone, password, role, languages, city, skills } = req.body;
 
     // 1. Every field except languages must be a non-empty value.
     const requiredFields = { firstName, lastName, email, phone, password, role, city };
@@ -39,6 +46,11 @@ export const register = async (req, res, next) => {
       return res.status(400).json({ message: 'Password must be at least 8 characters' });
     }
 
+    // Skills are optional. If they are sent, they must be known skills.
+    if (skills !== undefined && !isValidSkills(skills)) {
+      return res.status(400).json({ message: 'Invalid skills' });
+    }
+
     // 4. The email must not already be used. Look for it in lowercase.
     const normalizedEmail = email.toLowerCase().trim();
     const existingUser = await User.findOne({ email: normalizedEmail });
@@ -57,6 +69,8 @@ export const register = async (req, res, next) => {
       role,
       languages,
       city,
+      // Only volunteers keep skills; other roles get an empty list.
+      skills: role === 'volunteer' && skills ? [...new Set(skills)] : [],
     });
 
     // 6. Respond with the token and the user (password is stripped in toJSON).
@@ -117,6 +131,35 @@ export const getMe = async (req, res, next) => {
     }
 
     // Return the user without the password (toJSON strips it).
+    return res.json(user.toJSON());
+  } catch (error) {
+    return next(error);
+  }
+};
+
+// PATCH /api/auth/me/skills
+// A volunteer changes the kinds of help they want to give.
+// Body: { "skills": ["grocery", "companionship"] } (an empty list is allowed).
+export const updateMySkills = async (req, res, next) => {
+  try {
+    const { skills } = req.body;
+
+    // 1. Skills must be a list of known skills.
+    if (!isValidSkills(skills)) {
+      return res.status(400).json({ message: 'Invalid skills' });
+    }
+
+    // 2. Save them (duplicates removed) on the logged-in volunteer.
+    const user = await User.findByIdAndUpdate(
+      req.user.id,
+      { skills: [...new Set(skills)] },
+      { new: true, runValidators: true }
+    );
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    // 3. Return the updated user (without the password).
     return res.json(user.toJSON());
   } catch (error) {
     return next(error);
