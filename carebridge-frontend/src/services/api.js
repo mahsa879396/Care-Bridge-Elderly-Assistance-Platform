@@ -64,7 +64,8 @@ const MOCK_AINO = { firstName: "Aino", lastName: "Virtanen", phone: "03 123 4567
 // ---------- Auth ----------
 
 // Create a new account. Field names follow the API contract exactly.
-// userData = { firstName, lastName, email, phone, password, role, languages, city }
+// userData = { firstName, lastName, email, phone, password, role, languages, city, skills? }
+// skills (volunteers only) = kinds of help, e.g. ["grocery", "companionship"]
 export async function register(userData) {
   if (USE_MOCK) {
     console.log("MOCK MODE: register", { ...userData, password: "********" });
@@ -116,7 +117,9 @@ export async function createRequest(data) {
 }
 
 // Open (Pending) requests for volunteers, with optional filters.
-// filters = { city, language, category } (empty values are ignored)
+// filters = { city, language, category, mySkills } (empty values are ignored).
+// Each request comes back with matchScore (0-3) and match { skill, city, language },
+// best matches first.
 export async function getOpenRequests(filters = {}) {
   if (USE_MOCK) {
     console.log("MOCK MODE: getOpenRequests", filters);
@@ -127,13 +130,26 @@ export async function getOpenRequests(filters = {}) {
       { _id: "13", category: "mobility", description: "Needs a car and help with the stairs.", date: "2026-11-29T12:30:00Z", city: "Lahti", language: "Finnish", senior: { firstName: "Pentti" } },
       { _id: "14", category: "grocery", description: "Weekly shopping, list ready.", date: "2026-11-27T11:00:00Z", city: "Helsinki", language: "Swedish", senior: { firstName: "Greta" } },
     ];
-    // Imitate the server's filtering
-    return all.filter(
-      (r) =>
-        (!filters.city || r.city === filters.city) &&
-        (!filters.language || r.language === filters.language) &&
-        (!filters.category || r.category === filters.category)
-    );
+    // Imitate the server's filtering and matching
+    const me = JSON.parse(localStorage.getItem("user") || "{}");
+    const skills = me.skills || [];
+    return all
+      .filter(
+        (r) =>
+          (!filters.city || r.city === filters.city) &&
+          (!filters.language || r.language === filters.language) &&
+          (!filters.category || r.category === filters.category) &&
+          (!filters.mySkills || filters.category || skills.includes(r.category))
+      )
+      .map((r) => {
+        const match = {
+          skill: skills.includes(r.category),
+          city: r.city === me.city,
+          language: (me.languages || []).includes(r.language),
+        };
+        return { ...r, match, matchScore: Object.values(match).filter(Boolean).length };
+      })
+      .sort((a, b) => b.matchScore - a.matchScore);
   }
   const params = new URLSearchParams();
   Object.entries(filters).forEach(([key, value]) => value && params.append(key, value));
@@ -263,6 +279,17 @@ export async function addManagedSenior(data) {
     return { _id: "mock-senior", ...data, role: "senior" };
   }
   return request("POST", "/api/family/seniors", data);
+}
+
+// A volunteer saves the kinds of help they want to give. Returns the updated user.
+export async function updateMySkills(skills) {
+  if (USE_MOCK) {
+    console.log("MOCK MODE: updateMySkills", skills);
+    await wait(400);
+    const me = JSON.parse(localStorage.getItem("user") || "{}");
+    return { ...me, skills };
+  }
+  return request("PATCH", "/api/auth/me/skills", { skills });
 }
 
 // ---------- Session helpers ----------

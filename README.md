@@ -33,7 +33,9 @@ CareBridge is a responsive web application that connects seniors in Finland with
 
 ### Volunteers
 - Register; an admin reviews and approves their account **once**, after that they can accept requests without further checks (until then the API answers 403)
-- Browse open requests near them, filtered by city, language and type of help
+- Choose their **skills**, the kinds of help they want to give, when registering or later on their page
+- **Matching:** open requests come best match first. Each request gets one point for a skill the volunteer chose, one for their city and one for a language they speak, and is labelled *Perfect match* (3) or *Good match* (2) with the reasons shown
+- Filter open requests by city, language and type of help, or show only requests that match their skills
 - Accept a request; the senior's contact details then appear in **My tasks**. If two volunteers accept the same request at the same moment, only one wins: the status changes from Pending to Accepted in one database step, and the other gets `409`
 - Mark a task as done
 - **Your social impact** card: requests completed, seniors helped, average rating, and a medal (Bronze at 1, Silver at 5, Gold at 10, Platinum at 15 completed requests) with a progress bar to the next one. It is calculated from the volunteer's own requests, with no extra database model
@@ -164,8 +166,9 @@ All responses are JSON. Errors always have the shape `{"message": "..."}`.
 | POST | `/api/auth/register` | Public (role: senior, family or volunteer) |
 | POST | `/api/auth/login` | Public |
 | GET | `/api/auth/me` | Logged in |
+| PATCH | `/api/auth/me/skills` | Volunteer: update their skills |
 | POST | `/api/requests` | Senior, or family member for a senior they manage |
-| GET | `/api/requests?city=&language=&category=` | Verified volunteer: open requests |
+| GET | `/api/requests?city=&language=&category=&mySkills=` | Verified volunteer: open requests, best match first |
 | GET | `/api/requests/mine` | Senior, family member or volunteer: their own requests |
 | GET | `/api/requests/:id` | Request's senior, its volunteer, or any verified volunteer while open |
 | PATCH | `/api/requests/:id/accept` | Verified volunteer |
@@ -214,12 +217,12 @@ Most users are seniors, so accessibility was a main goal (as suggested in the pr
 
 We planned the architecture, data model, API contract and UI design ourselves before writing code, and designed every screen for each role first. We then worked on separate branches (one feature per branch). Every pull request was reviewed and approved by the other team member before merging into `main`.
 
-The project was built incrementally in small steps, with AI tools (Trae and Claude) used selectively to clarify unfamiliar concepts, debug issues, and assist with parts of the code, while keeping core development hands-on.
+We built the project incrementally, one small step at a time, using AI tools (Trae and Claude) as a coding assistant. Along the way, we relied on AI to clarify unfamiliar concepts and help debug errors when issues came up. Every feature was tested manually—verifying the backend with PowerShell requests and testing the frontend in the browser, starting in mock mode before connecting to the real API.
 
 ## Future work
 
 - In-app notifications for volunteers, seniors and families when something changes
-- Smart matching: show each volunteer the most suitable requests first
+- Smarter matching: distance, availability and past ratings
 - Server error messages in all three languages
 - Closing requests automatically when their date has passed
 - Automated tests

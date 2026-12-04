@@ -16,6 +16,8 @@ const ROLES = [
 const CITIES = ["Lahti", "Helsinki", "Espoo", "Tampere"];
 // These values are sent to the server in English; only the label is translated.
 const LANGUAGES = ["Finnish", "Swedish", "English"];
+// Kinds of help a volunteer can offer (the same values as a request's category).
+const SKILLS = ["grocery", "mobility", "companionship", "other"];
 
 // Checks the form and returns an object like { email: "common.validEmail" }.
 // The values are KEYS of texts, so the page can show them in the chosen language.
@@ -50,6 +52,7 @@ export default function Register() {
     password: "",
     city: "Lahti",
     languages: [],
+    skills: [], // only used when the role is "volunteer"
   });
   const [errors, setErrors] = useState({}); // errors under each field
   const [serverError, setServerError] = useState(""); // error from the backend
@@ -69,6 +72,13 @@ export default function Register() {
     setForm({ ...form, languages });
   }
 
+  // Add or remove a skill (kind of help) when its checkbox is clicked.
+  function toggleSkill(skill) {
+    const has = form.skills.includes(skill);
+    const skills = has ? form.skills.filter((s) => s !== skill) : [...form.skills, skill];
+    setForm({ ...form, skills });
+  }
+
   async function handleSubmit(event) {
     event.preventDefault(); // stop the browser from reloading the page
     setServerError("");
@@ -79,7 +89,10 @@ export default function Register() {
 
     setLoading(true);
     try {
-      const result = await register(form); // { token, user }
+      // Skills are sent only for volunteers.
+      const { skills, ...rest } = form;
+      const data = form.role === "volunteer" ? { ...rest, skills } : rest;
+      const result = await register(data); // { token, user }
       saveSession(result);
       navigate(homePathForRole(result.user.role));
     } catch (error) {
@@ -194,6 +207,29 @@ export default function Register() {
               <span id="languages-error" className="auth-error-text">{t(errors.languages)}</span>
             )}
           </fieldset>
+
+          {/* Volunteers only: the kinds of help they can give (used for matching) */}
+          {form.role === "volunteer" && (
+            <fieldset className="auth-fieldset">
+              <legend className="auth-legend">{t("register.skillsTitle")}</legend>
+              <div className="auth-checks">
+                {SKILLS.map((skill) => (
+                  <label
+                    key={skill}
+                    className={`auth-check ${form.skills.includes(skill) ? "auth-check--selected" : ""}`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={form.skills.includes(skill)}
+                      onChange={() => toggleSkill(skill)}
+                    />
+                    {t(`category.${skill}`)}
+                  </label>
+                ))}
+              </div>
+              <span className="auth-hint">{t("register.skillsHint")}</span>
+            </fieldset>
+          )}
 
           {/* Error from the server, e.g. "Email already registered" */}
           {serverError && <div className="auth-server-error" role="alert">{serverError}</div>}

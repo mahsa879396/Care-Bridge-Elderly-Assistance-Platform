@@ -110,6 +110,8 @@ const en = {
   "register.haveAccount": "Already have an account?",
   "register.loginLink": "Log in",
   "register.guide": "Choose who you are, fill in your details and the languages you speak, then press \"Create account\".",
+  "register.skillsTitle": "Kinds of help I can give",
+  "register.skillsHint": "Optional. Requests that match come first, and you can change this later.",
 
   // ===== Senior home page =====
   "senior.askHelp": "Ask for help",
@@ -190,6 +192,17 @@ const en = {
   "volunteer.aSenior": "a senior",
   "volunteer.accept": "Accept",
   "volunteer.contactAfter": "Contact details appear after you accept.",
+  "volunteer.mySkills": "My skills",
+  "volunteer.mySkillsHint": "Requests that match your skills, city and languages come first.",
+  "volunteer.saveSkills": "Save skills",
+  "volunteer.skillsSaved": "Your skills are saved.",
+  "volunteer.onlyMySkills": "Only my skills",
+  "volunteer.matchPerfect": "Perfect match",
+  "volunteer.matchGood": "Good match",
+  "volunteer.matchBecause": "Matches: {reasons}",
+  "volunteer.reasonSkill": "your skills",
+  "volunteer.reasonCity": "your city",
+  "volunteer.reasonLanguage": "your language",
   "volunteer.success":
     "Thank you! You accepted \"{category}\" for {name}. Their phone number is now in My tasks.",
 

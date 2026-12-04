@@ -1,9 +1,9 @@
 // VolunteerFeed.jsx: the volunteer's main page (/volunteer).
-// Shows open (Pending) help requests near the volunteer, with filters,
-// and an "Accept" button on each request.
+// Shows open (Pending) help requests, best matches first, with filters,
+// the volunteer's skills, and an "Accept" button on each request.
 import { useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
-import { getOpenRequests, acceptRequest } from "../services/api";
+import { getOpenRequests, acceptRequest, updateMySkills } from "../services/api";
 import { useLanguage } from "../i18n/LanguageContext";
 import VolunteerImpact from "../components/VolunteerImpact";
 import SpeakButton from "../components/SpeakButton";
@@ -39,19 +39,25 @@ export default function VolunteerFeed() {
   const token = localStorage.getItem("token");
   const user = getSavedUser();
 
-  // Start the filters with the volunteer's own city and first language.
+  // Start with all requests: the server sorts them by how well they match
+  // this volunteer (skills, city, languages), so the best ones come first.
   const [filters, setFilters] = useState({
-    city: user.city || "",
-    language: (user.languages && user.languages[0]) || "",
+    city: "",
+    language: "",
     category: "",
+    mySkills: false,
   });
+  const [skills, setSkills] = useState(user.skills || []); // the kinds of help I give
+  const [savingSkills, setSavingSkills] = useState(false);
+  const [skillsMessage, setSkillsMessage] = useState("");
+  const [reloadCount, setReloadCount] = useState(0); // +1 = load the list again
   const [requests, setRequests] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [acceptingId, setAcceptingId] = useState(null); // which card is being accepted
   const [successMessage, setSuccessMessage] = useState("");
 
-  // Load the list again every time a filter changes.
+  // Load the list again every time a filter changes (or the skills were saved).
   useEffect(() => {
     if (!token) return;
     setLoading(true);
@@ -60,7 +66,7 @@ export default function VolunteerFeed() {
       .then((data) => setRequests(data))
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
-  }, [token, filters]);
+  }, [token, filters, reloadCount]);
 
   if (!token) {
     return <Navigate to="/login" replace />;
@@ -68,6 +74,39 @@ export default function VolunteerFeed() {
 
   function handleFilterChange(event) {
     setFilters({ ...filters, [event.target.name]: event.target.value });
+  }
+
+  // Add or remove a skill when its checkbox is clicked (saved with the button).
+  function toggleSkill(skill) {
+    setSkillsMessage("");
+    setSkills(skills.includes(skill) ? skills.filter((s) => s !== skill) : [...skills, skill]);
+  }
+
+  // Save the skills on the server, keep the updated user, and reload the list.
+  async function handleSaveSkills() {
+    setSavingSkills(true);
+    setError("");
+    setSkillsMessage("");
+    try {
+      const updatedUser = await updateMySkills(skills);
+      localStorage.setItem("user", JSON.stringify(updatedUser));
+      setSkillsMessage(t("volunteer.skillsSaved"));
+      setReloadCount(reloadCount + 1);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSavingSkills(false);
+    }
+  }
+
+  // "Matches: your skills, your city" from the request's match flags.
+  function matchReasons(match) {
+    if (!match) return "";
+    const reasons = [];
+    if (match.skill) reasons.push(t("volunteer.reasonSkill"));
+    if (match.city) reasons.push(t("volunteer.reasonCity"));
+    if (match.language) reasons.push(t("volunteer.reasonLanguage"));
+    return reasons.length ? t("volunteer.matchBecause", { reasons: reasons.join(", ") }) : "";
   }
 
   async function handleAccept(request) {
@@ -133,6 +172,32 @@ export default function VolunteerFeed() {
               ))}
             </select>
           </div>
+
+          {/* Show only the kinds of help I chose as my skills */}
+          <label className="vf-toggle">
+            <input
+              type="checkbox"
+              checked={filters.mySkills}
+              onChange={(e) => setFilters({ ...filters, mySkills: e.target.checked })}
+            />
+            {t("volunteer.onlyMySkills")}
+          </label>
+
+          {/* My skills: the kinds of help I give (used for matching) */}
+          <fieldset className="vf-skills">
+            <legend className="vf-filters-title">{t("volunteer.mySkills")}</legend>
+            <p className="vf-skills-hint">{t("volunteer.mySkillsHint")}</p>
+            {CATEGORIES.map((skill) => (
+              <label key={skill} className="vf-toggle">
+                <input type="checkbox" checked={skills.includes(skill)} onChange={() => toggleSkill(skill)} />
+                {t(`category.${skill}`)}
+              </label>
+            ))}
+            <button type="button" className="vf-save" onClick={handleSaveSkills} disabled={savingSkills}>
+              {savingSkills ? t("common.pleaseWait") : t("volunteer.saveSkills")}
+            </button>
+            {skillsMessage && <p className="vf-skills-saved" role="status">{skillsMessage}</p>}
+          </fieldset>
         </form>
 
         {/* The list of open requests */}
@@ -146,7 +211,16 @@ export default function VolunteerFeed() {
 
           <div className="vf-grid">
             {requests.map((request) => (
-              <article key={request._id} className="vf-card">
+              <article
+                key={request._id}
+                className={`vf-card ${request.matchScore === 3 ? "vf-card--perfect" : ""}`}
+              >
+                {/* Match label: 3 points = perfect, 2 = good */}
+                {request.matchScore >= 2 && (
+                  <span className={`vf-match ${request.matchScore === 3 ? "vf-match--perfect" : ""}`}>
+                    {request.matchScore === 3 ? t("volunteer.matchPerfect") : t("volunteer.matchGood")}
+                  </span>
+                )}
                 <div className="speak-row">
                   <h3 className="vf-card-title">{t(`category.${request.category}`)}</h3>
                   <SpeakButton
@@ -157,6 +231,9 @@ export default function VolunteerFeed() {
                   {request.senior?.firstName || t("volunteer.senior")} · {request.city} ·{" "}
                   {t(`langName.${request.language}`)}
                 </p>
+                {matchReasons(request.match) && (
+                  <p className="vf-card-reasons">{matchReasons(request.match)}</p>
+                )}
                 <p className="vf-card-text">
                   <b>{formatDate(request.date, locale)}</b>
                   <br />
