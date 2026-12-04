@@ -113,17 +113,39 @@ export const getRequests = async (req, res, next) => {
 
     // 3. Optional filters from the query string (?city=&language=&category=).
     //    They can be combined. City matching ignores upper/lower case.
-    const { city, language, category } = req.query;
+    const { city, language, category, mySkills } = req.query;
     if (city) filter.city = new RegExp(`^${escapeRegExp(city)}$`, 'i');
     if (language) filter.language = language;
     if (category) filter.category = category;
+
+    // ?mySkills=true -> only the kinds of help this volunteer chose as skills.
+    // (If a single category is also chosen, that filter already narrows the list.)
+    const skills = volunteer.skills || [];
+    if (mySkills === 'true' && !category) filter.category = { $in: skills };
 
     // 4. Newest first, and only the senior's first name is exposed.
     const requests = await Request.find(filter)
       .sort({ createdAt: -1 })
       .populate('senior', 'firstName');
 
-    return res.json(requests);
+    // 5. Matching: score each request against this volunteer (0 to 3 points).
+    //    One point each for: a kind of help they chose, their city, a language they speak.
+    const volunteerCity = (volunteer.city || '').trim().toLowerCase();
+    const volunteerLanguages = volunteer.languages || [];
+    const matched = requests.map((request) => {
+      const match = {
+        skill: skills.includes(request.category),
+        city: request.city.trim().toLowerCase() === volunteerCity,
+        language: volunteerLanguages.includes(request.language),
+      };
+      const matchScore = Object.values(match).filter(Boolean).length;
+      return { ...request.toJSON(), match, matchScore };
+    });
+
+    // 6. Best matches first. The sort is stable, so equal scores stay newest first.
+    matched.sort((a, b) => b.matchScore - a.matchScore);
+
+    return res.json(matched);
   } catch (error) {
     return next(error);
   }
