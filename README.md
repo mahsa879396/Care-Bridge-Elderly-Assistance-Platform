@@ -98,7 +98,12 @@ CareBridge/
 
 ## Running the project locally
 
-You need **Node.js 18 or newer** and a **MongoDB Atlas** connection string.
+You need **Git**, **Node.js 20.19 or newer** (Node.js 22 or 24 LTS recommended; Vite 8 and ESLint 10 do not run on older versions) and a **MongoDB Atlas** connection string.
+
+Clone the repository and open its folder:
+
+    git clone https://github.com/mahsa879396/Care-Bridge-Elderly-Assistance-Platform.git
+    cd Care-Bridge-Elderly-Assistance-Platform
 
 ### 1. Backend
 
